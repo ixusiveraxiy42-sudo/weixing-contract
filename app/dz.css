@@ -1,0 +1,45 @@
+/* 危行合约 · 对局 HUD（参照三角洲行动手游布局） */
+#dz{position:absolute;inset:0;pointer-events:none;z-index:30;font-family:"WenQuanYi Micro Hei",system-ui,sans-serif;user-select:none}
+#dz *{box-sizing:border-box}
+.dzBtn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(18,30,30,.42);border:2px solid rgba(160,220,205,.55);
+ color:#e8f4f0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;
+ text-shadow:0 1px 3px #000;backdrop-filter:blur(2px);touch-action:none}
+.dzBtn .sub{font-size:10px;font-weight:400;color:#bfe4d8}
+.dzBtn:active{transform:scale(.93);background:rgba(60,140,120,.6)}
+.dzBtn.big{border-color:rgba(255,190,120,.85);background:rgba(120,50,20,.42);font-size:20px}
+.dzBtn.warn{border-color:rgba(255,140,110,.85)}
+.dzBtn.sm{border-radius:16px;font-size:13px}
+#dzStick{position:absolute;width:132px;height:132px;border-radius:50%;background:rgba(18,30,30,.28);border:2px solid rgba(160,220,205,.4);pointer-events:auto;touch-action:none}
+#dzKnob{width:58px;height:58px;border-radius:50%;background:rgba(150,220,200,.55);border:2px solid rgba(230,255,245,.8);margin:35px}
+.dzTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.dzChip{background:rgba(14,24,24,.6);border:1px solid rgba(150,210,195,.45);border-radius:10px;padding:3px 12px;text-align:center;color:#cfe2dd;font-size:11px}
+.dzChip b{display:block;font-size:17px;color:#ffd777}
+.dzChip small{opacity:.75}
+#dzHpWrap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(38vw,340px);text-align:center}
+#dzHpBar{height:16px;border:2px solid rgba(180,230,215,.75);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.4)}
+#dzHpFill{height:100%;width:100%;background:linear-gradient(90deg,#33d6a0,#8ff0c8);transition:width .15s}
+#dzHpTxt{font-size:12px;color:#e8f4f0;text-shadow:0 1px 2px #000;margin-top:2px}
+.dzSide{position:absolute;left:0;display:flex;flex-direction:column;gap:12px}
+#dzWeps{position:absolute;right:10px;display:flex;flex-direction:column;gap:6px}
+.dzWep{pointer-events:auto;background:rgba(14,24,24,.6);border:1px solid rgba(150,210,195,.4);border-left:4px solid #6d9;padding:4px 10px;border-radius:8px;color:#cfe2dd;font-size:12px}
+.dzWep b{color:#fff;font-size:14px}
+.dzWep.on{border-left-color:#ffb24a;background:rgba(50,80,70,.75)}
+#dzAmmo{position:absolute;right:180px;bottom:36px;color:#ffe3ad;font-size:14px;text-shadow:0 2px 4px #000;text-align:right}
+#dzAmmo b{font-size:34px}
+#dzTip{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,18,18,.72);border:1px solid rgba(180,230,215,.5);
+ color:#eaf6f2;padding:6px 18px;border-radius:20px;font-size:15px;white-space:nowrap}
+#dzToast{position:absolute;left:50%;top:130px;transform:translateX(-50%);font-size:20px;font-weight:700;text-shadow:0 2px 6px #000}
+#dzHit{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,40,30,0) 40%,rgba(255,30,20,.5) 100%);opacity:0;transition:opacity .5s}
+#dzDmg{position:absolute;inset:0;box-shadow:inset 0 0 0 rgba(220,30,20,0);transition:box-shadow .3s}
+.dzHide{display:none!important}
+#dzMenu{position:absolute;inset:0;background:rgba(6,12,12,.82);pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e6f2ee}
+#dzMenu h1{margin:0 0 8px;font-size:34px;letter-spacing:6px}
+#dzMenu p{color:#a9c2bc;text-align:center;line-height:1.8;margin:0 0 18px}
+.dzRow{display:flex;gap:14px}
+.dzAct{pointer-events:auto;padding:10px 30px;font-size:17px;border-radius:10px;border:1px solid #8fd;background:#1d4b40;color:#eafff8}
+.dzAct.ghost{background:transparent;color:#9fb6b0}
+#dzBag{position:absolute;inset:6% 26% 8% 26%;background:rgba(10,20,20,.94);border:1px solid rgba(160,220,200,.5);border-radius:14px;padding:16px;pointer-events:auto;color:#e6f2ee;overflow:auto}
+#dzBag h2{margin:0 0 10px;font-size:20px}
+.dzGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dzItem{border:1px solid rgba(150,210,195,.35);border-radius:8px;padding:8px;font-size:13px;color:#ffd777}
+.dzItem b{color:#fff;font-size:15px}.dzItem em{display:block;color:#9fb6b0;font-style:normal;font-size:11px}

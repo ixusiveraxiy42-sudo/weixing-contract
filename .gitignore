@@ -1,0 +1,12 @@
+# 依赖与构建产物不入库（云端会重新下载/生成）
+pc/node_modules/
+pc/dist/
+android/app/build/
+android/build/
+android/.gradle/
+*.log
+
+# 本机 IDE
+.idea/
+.vscode/
+local.properties

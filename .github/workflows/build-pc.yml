@@ -1,0 +1,36 @@
+# 出 Windows 免安装 exe（Electron + electron-builder）
+# 触发：push 到 main，或在 Actions 页面手动点 Run workflow
+name: Build PC (exe)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: pc/package-lock.json
+
+      - name: 安装依赖
+        working-directory: pc
+        run: npm install
+
+      - name: 打包 Windows 免安装目录 + 便携 exe
+        working-directory: pc
+        run: npx electron-builder --win --publish never
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: weixing-contract-win-exe
+          path: |
+            pc/dist/*.exe
+          if-no-files-found: warn

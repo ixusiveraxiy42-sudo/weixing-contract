@@ -1,0 +1,31 @@
+{
+  "name": "weixing-contract",
+  "productName": "危行合约",
+  "version": "0.1.0",
+  "description": "危行合约 S0 · 剧情驱动移动端搜打撤（PC 桌面版）",
+  "main": "main.js",
+  "author": "Yuanbao",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.yuanbao.weixing",
+    "productName": "危行合约",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "main.js", "icon.png"],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "dir", "arch": ["x64"] }
+      ],
+      "icon": "icon.png"
+    },
+    "portable": { "artifactName": "危行合约_${version}_便携版.exe" }
+  }
+}

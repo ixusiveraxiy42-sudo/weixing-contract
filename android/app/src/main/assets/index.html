@@ -1,0 +1,1489 @@
+<!DOCTYPE html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>危行合约</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--g:#5cf2b0;--y:#ffd166;--r:#ff6b6b;--p:#b07dff;--bg:#0a0d0c;--pn:#111715}
+html,body{height:100%;background:var(--bg);color:#e7f0ec;
+ font-family:ui-monospace,Menlo,Consolas,"WenQuanYi Micro Hei",system-ui,sans-serif;overflow:hidden}
+#app,#stage{position:absolute;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#layer{position:absolute;inset:0;pointer-events:none;overflow:auto}
+#layer>*{pointer-events:auto}
+#hud{position:absolute;inset:0;pointer-events:none;font-size:13px}
+#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);color:#fff;
+ font-size:18px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none;opacity:.95}
+.panel,.film,.cg{min-height:100%;display:flex;flex-direction:column;justify-content:center;
+ padding:6vh 6vw;background:radial-gradient(120% 90% at 50% 0%,#13201a 0%,#080b0a 70%)}
+.panel{background:rgba(8,11,10,.93)}
+h2{font-size:24px;letter-spacing:3px;margin-bottom:6px}
+h3{margin:14px 0 6px;font-size:15px;color:#9fb8af}
+.sub{color:#8fa39e;font-size:13px;margin-bottom:14px;line-height:1.6}
+.tiny{color:#6f8580;font-size:11px;line-height:1.7;margin-top:6px}
+label{display:block;margin:12px 0 4px;font-size:12px;color:#9fb8af}
+input,select{width:100%;padding:12px;border:1px solid #2c3a34;border-radius:6px;background:#0d1311;
+ color:#e7f0ec;font:inherit;font-size:15px}
+.row{display:flex;gap:12px}.row>div{flex:1}
+button{cursor:pointer;font:inherit;border-radius:6px;padding:12px 18px;margin-top:14px;
+ border:1px solid #2c3a34;background:#16201c;color:#e7f0ec}
+button.primary{background:linear-gradient(90deg,#1d5c46,#17413a);border-color:#2f8f6c;color:#bff7df;font-weight:700}
+button.ghost{background:transparent}
+button.danger{border-color:#7a2f2f;color:#ffb3b3}
+.codeBox,.kv{margin-top:12px;padding:10px 12px;border:1px dashed #2c3a34;border-radius:6px;background:#0d1311}
+.codeBox b{color:var(--g);font-size:17px;word-break:break-all}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.kv span{color:#8fa39e}.kv b{text-align:right}
+.chapter{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed #1d2924;font-size:13px}
+.chapter b{color:var(--g);min-width:74px}.chapter span{color:#9fb8af}
+.ach{margin-top:14px;padding:12px;border:1px solid #8a6a1f;background:#241d08;border-radius:6px;color:var(--y)}
+/* 前史 CG */
+.filmBar{display:flex;align-items:center;gap:12px;font-size:12px;color:#8fa39e;margin-bottom:8px}
+.filmBar .skip{margin:0 0 0 auto;padding:6px 14px;border-color:#4a5a54;background:#161d1a}
+.filmStage{position:relative;border:1px solid #1d2924;border-radius:8px;overflow:auto;background:#050807}
+#fcv{width:100%;max-height:46vh;display:block;object-fit:contain}
+.filmTitle,.cgLine{position:absolute;left:14px;bottom:12px}
+.filmTitle{font-weight:700;color:var(--y);letter-spacing:2px}
+.filmLine{margin-top:22px;color:#cfe0da;font-size:13px;line-height:1.8}
+.filmNote{margin-top:10px;font-size:11px;color:#5e736c}
+/* 配装 */
+.arts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.art{border:1px solid #24312b;border-radius:8px;padding:10px;background:#0d1311}
+.artTop{display:flex;justify-content:space-between;align-items:center}
+.artTop b{color:#e7f0ec}.tag{font-size:10px;color:var(--p);border:1px solid #3c2c55;padding:2px 6px;border-radius:10px}
+.artRow{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#8fa39e;margin:8px 0}
+.artRow b{color:var(--y)}.artDesc{font-size:11px;color:#7d938c;line-height:1.6}
+.builds{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.build{border:1px solid #24312b;border-radius:8px;padding:10px;font-size:13px}
+.build.on{border-color:var(--g);background:#10201a}.brow{font-size:11px;color:#8fa39e;margin-top:6px}
+.cgStage{position:relative;border:1px solid #24312b;border-radius:8px;overflow:auto;margin-bottom:8px}
+#cgcv{width:100%;display:block}.cgT{color:var(--p);letter-spacing:8px}
+.cgLine{position:absolute;left:10px;bottom:10px;color:#cfe0da;font-size:12px;line-height:1.7}
+/* 手机虚拟按键 */
+.pad{position:absolute;inset:0;pointer-events:none;display:none}
+.pad .stick{position:absolute;left:5vw;bottom:8vh;width:130px;height:130px;border-radius:50%;
+ border:1px solid #2c3a34;background:rgba(20,28,24,.45);pointer-events:auto}
+.pad .stick i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#2f8f6c}
+.pad .btns{position:absolute;right:3vw;bottom:6vh;display:grid;grid-template-columns:repeat(3,64px);gap:8px;pointer-events:auto}
+.pad button{margin:0;padding:10px 4px;font-size:12px;border-radius:50%;height:64px;background:rgba(22,32,28,.85)}
+/* PC HUD 提示 */
+#hud .k{position:absolute;right:14px;bottom:10px;font-size:11px;color:#5e736c;text-align:right;line-height:1.9}
+@media (pointer:fine){ .pad{display:block} }
+@media (max-width:820px) and (orientation:landscape){ .pad .btns{grid-template-columns:repeat(4,56px)}
+ .pad button{height:56px} }
+
+/* 危行合约 · 对局 HUD（参照三角洲行动手游布局） */
+#dz{position:absolute;inset:0;pointer-events:none;z-index:30;font-family:"WenQuanYi Micro Hei",system-ui,sans-serif;user-select:none}
+#dz *{box-sizing:border-box}
+.dzBtn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(18,30,30,.42);border:2px solid rgba(160,220,205,.55);
+ color:#e8f4f0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;
+ text-shadow:0 1px 3px #000;backdrop-filter:blur(2px);touch-action:none}
+.dzBtn .sub{font-size:10px;font-weight:400;color:#bfe4d8}
+.dzBtn:active{transform:scale(.93);background:rgba(60,140,120,.6)}
+.dzBtn.big{border-color:rgba(255,190,120,.85);background:rgba(120,50,20,.42);font-size:20px}
+.dzBtn.warn{border-color:rgba(255,140,110,.85)}
+.dzBtn.sm{border-radius:16px;font-size:13px}
+#dzStick{position:absolute;width:132px;height:132px;border-radius:50%;background:rgba(18,30,30,.28);border:2px solid rgba(160,220,205,.4);pointer-events:auto;touch-action:none}
+#dzKnob{width:58px;height:58px;border-radius:50%;background:rgba(150,220,200,.55);border:2px solid rgba(230,255,245,.8);margin:35px}
+.dzTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.dzChip{background:rgba(14,24,24,.6);border:1px solid rgba(150,210,195,.45);border-radius:10px;padding:3px 12px;text-align:center;color:#cfe2dd;font-size:11px}
+.dzChip b{display:block;font-size:17px;color:#ffd777}
+.dzChip small{opacity:.75}
+#dzHpWrap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(38vw,340px);text-align:center}
+#dzHpBar{height:16px;border:2px solid rgba(180,230,215,.75);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.4)}
+#dzHpFill{height:100%;width:100%;background:linear-gradient(90deg,#33d6a0,#8ff0c8);transition:width .15s}
+#dzHpTxt{font-size:12px;color:#e8f4f0;text-shadow:0 1px 2px #000;margin-top:2px}
+.dzSide{position:absolute;left:0;display:flex;flex-direction:column;gap:12px}
+#dzWeps{position:absolute;right:10px;display:flex;flex-direction:column;gap:6px}
+.dzWep{pointer-events:auto;background:rgba(14,24,24,.6);border:1px solid rgba(150,210,195,.4);border-left:4px solid #6d9;padding:4px 10px;border-radius:8px;color:#cfe2dd;font-size:12px}
+.dzWep b{color:#fff;font-size:14px}
+.dzWep.on{border-left-color:#ffb24a;background:rgba(50,80,70,.75)}
+#dzAmmo{position:absolute;right:180px;bottom:36px;color:#ffe3ad;font-size:14px;text-shadow:0 2px 4px #000;text-align:right}
+#dzAmmo b{font-size:34px}
+#dzTip{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,18,18,.72);border:1px solid rgba(180,230,215,.5);
+ color:#eaf6f2;padding:6px 18px;border-radius:20px;font-size:15px;white-space:nowrap}
+#dzToast{position:absolute;left:50%;top:130px;transform:translateX(-50%);font-size:20px;font-weight:700;text-shadow:0 2px 6px #000}
+#dzHit{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,40,30,0) 40%,rgba(255,30,20,.5) 100%);opacity:0;transition:opacity .5s}
+#dzDmg{position:absolute;inset:0;box-shadow:inset 0 0 0 rgba(220,30,20,0);transition:box-shadow .3s}
+.dzHide{display:none!important}
+#dzMenu{position:absolute;inset:0;background:rgba(6,12,12,.82);pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e6f2ee}
+#dzMenu h1{margin:0 0 8px;font-size:34px;letter-spacing:6px}
+#dzMenu p{color:#a9c2bc;text-align:center;line-height:1.8;margin:0 0 18px}
+.dzRow{display:flex;gap:14px}
+.dzAct{pointer-events:auto;padding:10px 30px;font-size:17px;border-radius:10px;border:1px solid #8fd;background:#1d4b40;color:#eafff8}
+.dzAct.ghost{background:transparent;color:#9fb6b0}
+#dzBag{position:absolute;inset:6% 26% 8% 26%;background:rgba(10,20,20,.94);border:1px solid rgba(160,220,200,.5);border-radius:14px;padding:16px;pointer-events:auto;color:#e6f2ee;overflow:auto}
+#dzBag h2{margin:0 0 10px;font-size:20px}
+.dzGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dzItem{border:1px solid rgba(150,210,195,.35);border-radius:8px;padding:8px;font-size:13px;color:#ffd777}
+.dzItem b{color:#fff;font-size:15px}.dzItem em{display:block;color:#9fb6b0;font-style:normal;font-size:11px}
+
+#hud,#padHost,#touchLayer,.pad,.touchPad{display:none!important}
+#dz{position:absolute;inset:0;pointer-events:none;z-index:30;font-family:system-ui,"WenQuanYi Micro Hei",sans-serif;user-select:none}
+#dz button,#dz .dzWep{pointer-events:auto}
+#dz.dzBlur>#dzStick,#dz.dzBlur>.dzSide,#dz.dzBlur>.dzTop,#dz.dzBlur>#dzWeps,#dz.dzBlur>#dzAmmo,#dz.dzBlur>#dzCenter{filter:blur(2px)}
+#dz>.dzTop{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#dzMenu,#dzBag{position:absolute;inset:8% 10%;background:rgba(8,14,13,.93);border:1px solid #2c4a44;border-radius:14px;color:#e8f2ee;padding:18px 22px;pointer-events:auto;text-align:center}
+#dzMenu h1,#dzEnd h1{margin:.2em 0;letter-spacing:.3em;font-size:26px}#dzMenu p,#dzEnd p{color:#9fb6b0;font-size:13px;line-height:1.7}
+.dzRow{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.dzGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dzItem{background:rgba(255,255,255,.06);border-radius:10px;padding:8px;text-align:left;font-size:13px;color:#e8f2ee}.dzItem em{display:block;color:#8fa8a2;font-size:11px;font-style:normal}
+#dzEnd{position:absolute;inset:22% 18%;background:rgba(8,14,13,.95);border:1px solid #2c4a44;border-radius:16px;color:#e8f2ee;padding:24px;pointer-events:auto;text-align:center;z-index:5}
+#dzEnd button,#dzMenu button,#dzBag button{margin-top:10px}
+</style></head><body><div id="stage"><canvas id="cv"></canvas><div id="layer"></div><div id="hud"></div><div id="toast"></div></div><script>window.WX_BUILD={platform:"android"};</script><script>/* =============================================================
+   《危行合约》可玩原型 —— 游戏核心
+   纯前端实现，不依赖任何 CDN / 外部资源 / 网络
+   PC（Electron 主进程）与安卓（WebView assets）共用同一份
+   对应纪要：第0/1/2/3/4/5/6/7/8/11 章
+   ============================================================= */
+(function (global) {
+'use strict';
+
+/* ---------- 常量：明码标价，禁止隐藏公式（纪要 3.5 / 红线透明） ---------- */
+var CFG = {
+  WORLD: 2600,            // 地图边长
+  ZONE_LAST: 400,         // 撤离点半径（红区核心）
+  CARRY_MAX: 3,           // 充能匣上限
+  LOOT_NEED: 6,           // 撤离所需战利品
+  LOAD_FAST: 0.9,         // 负荷衰减/秒（站定）
+  LOAD_MOVE: 0.4,         // 移动中衰减
+  REVEAL_TIME: 6,         // 扫描揭示持续
+  ALERT_TIME: 2.4,        // AI 警觉延迟
+  ANOM_DMG: -0.6,         // 有护层时实弹伤害折扣（-60%）
+  ENEMY_DMG: 14,          // 敌人单次伤害
+  PISTOL_DMG: 8,          // 实弹手枪伤害
+  BULLET_SPD: 15,
+  BULLET_LIFE: 70
+};
+
+// 三档配装初始预算（对应纪要 3.4 充能匣自适应心算表）
+var BUILDS = {
+  light: { name:'全轻耗能', desc:'装置底裤能量够用，0 匣，背包全留给药与子弹',
+           energy:100, cells:0, hp:100, bagBonus:6 },
+  mid:   { name:'轻+中混合', desc:'中耗能<50%，带 1 匣，兼顾战术与生存',
+           energy:70,  cells:1, hp:100, bagBonus:3 },
+  heavy: { name:'高耗能为主', desc:'带满 3 匣，爆发强但背包紧张、容错低',
+           energy:55,  cells:3, hp:100, bagBonus:0 }
+};
+
+// 术式三分类，明码五件事：能量/负荷/前摇/范围/克制（纪要 3.6）
+var ARTS = [
+  { id:'strip', name:'残响剥离', cat:'短时战术', energy:20, load:22, cast:0.20,
+    range:260, cd:1.2, color:'#7fd4ff', key:'1',
+    desc:'剥除污染异常体的残响护层，实弹伤害恢复 100%', target:true,  needTarget:true },
+  { id:'phase', name:'断层折跃', cat:'短时战术', energy:35, load:30, cast:0.28,
+    range:200, cd:3.0, color:'#b07dff', key:'2',
+    desc:'沿当前朝向短距位移 200，穿越战线与弹幕', target:false, dash:true },
+  { id:'still', name:'静滞场', cat:'环境改写', energy:45, load:40, cast:0.55,
+    range:230, cd:6.0, color:'#ffd166', key:'3',
+    desc:'范围改写：冻结场内敌人 3.5 秒，前摇长需找掩体', target:false, field:true }
+];
+
+var CELL_ENERGY = 45;   // 单匣容量（整匣消耗不拆分）
+var RETAL_TIME  = 1.5;  // 观测反噬蓄力时长
+
+/* ---------- 工具 ---------- */
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+function now(){ return (global.performance&&performance.now)?performance.now():Date.now(); }
+function ls(k,v){ try{ if(v===undefined) return localGet(k); localStorage.setItem('wx_'+k,v); }catch(e){} }
+function localGet(k){ try{ return localStorage.getItem('wx_'+k); }catch(e){ return null; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------- 档案编码：ED-玩家ID-5位校验码（纪要 2.5） ----------
+   前 2 位取 ID 数字部分倒数第 2、1 位（位置固定，非随机抽）
+   后 3 位系统随机，全局唯一索引模拟（重名重掷）              */
+var USED = {};
+function genCode(pid){
+  var d = (String(pid).match(/\d/g)||[]).join('');
+  if(d.length<2) d = ('0000'+d).slice(-4);
+  var head = d.slice(-2), taken = {}, i, c;
+  try{ Object.keys(USED).forEach(function(k){ taken[k]=1; }); }catch(e){}
+  var old = null; try{ old = localGet('code_tail'); }catch(e){}
+  for(i=0;i<400;i++){
+    c = head + String(Math.floor(Math.random()*1000)).padStart(3,'0');
+    if(!taken[c] && c!==old) break;
+  }
+  USED[c]=1; try{ ls('code_tail',c); }catch(e){}
+  return 'ED-'+String(pid).toUpperCase()+'-'+c;
+}
+function codeHead(code){ var m=code.match(/-(\d{5})$/); return m?m[1].slice(0,2):'--'; }
+
+/* ---------- 输入 ---------- */
+function Input(canvas){
+  var k={}, st={x:0,y:0,fire:false,scan:false,retry:false};
+  var self=this;
+  self.hold={}; self.padX=0; self.padY=0;
+  addEventListener('keydown',function(e){
+    var c=e.code||e.key; k[c]=true;
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(c)>=0) e.preventDefault();
+  });
+  addEventListener('keyup',function(e){ k[e.code||e.key]=false; });
+  addEventListener('blur',function(){ for(var p in k) k[p]=false; st.x=st.y=0; st.fire=st.scan=false; });
+  var stick={active:false,id:null,cx:0,cy:0,x:0,y:0};
+  var btn={fire:false,scan:false,retry:false};
+  function touch(e){
+    var r=canvas.getBoundingClientRect(), i, t, dx, dy, d;
+    for(i=0;i<e.changedTouches.length;i++){
+      t=e.changedTouches[i];
+      if(t.clientX>r.left&&t.clientX<r.right&&t.clientY>r.top&&t.clientY<r.bottom){
+        if(!stick.active||stick.id===null){ stick.active=true; stick.id=t.identifier; stick.cx=t.clientX; stick.cy=t.clientY; }
+      }
+    }
+    for(i=0;i<e.touches.length;i++){
+      t=e.touches[i];
+      if(stick.id===t.identifier){ dx=t.clientX-stick.cx; dy=t.clientY-stick.cy;
+        d=Math.sqrt(dx*dx+dy*dy)||1; var m=Math.min(d,70)/70;
+        stick.x=dx/d*m; stick.y=dy/d*m; }
+    }
+  }
+  canvas.addEventListener('touchstart',function(e){ e.preventDefault(); touch(e);
+    if(e.target&&e.target.dataset&&e.target.dataset.hold) btn[e.target.dataset.hold]=true;
+    if(e.target&&e.target.dataset&&e.target.dataset.tap) self[e.target.dataset.tap]=true;
+  },{passive:false});
+  canvas.addEventListener('touchmove',function(e){ e.preventDefault(); touch(e); },{passive:false});
+  canvas.addEventListener('touchend',function(e){ e.preventDefault();
+    var i,t; for(i=0;i<e.changedTouches.length;i++){ t=e.changedTouches[i];
+      if(stick.id===t.identifier){ stick.active=false; stick.id=null; stick.x=stick.y=0; }
+      if(e.target&&e.target.dataset&&e.target.dataset.hold) btn[e.target.dataset.hold]=false;
+    }
+  },{passive:false});
+  this.sample=function(){
+    var x=0,y=0;
+    if(k['KeyW']||k['ArrowUp']) y-=1; if(k['KeyS']||k['ArrowDown']) y+=1;
+    if(k['KeyA']||k['ArrowLeft']) x-=1; if(k['KeyD']||k['ArrowRight']) x+=1;
+    if(stick.active){ x+=stick.x*1.6; y+=stick.y*1.6; } else { x+=self.padX*1.8; y+=self.padY*1.8; }
+    var m=Math.sqrt(x*x+y*y)||1;
+    st.x=x/m; st.y=y/m; st.zero=(x===0&&y===0);
+    st.fire=!!(k['KeyJ']||k['Space']||btn.fire||self.hold.fire);
+    st.scan=!!(k['KeyE']||btn.scan||self.hold.scan);
+    st.retry=!!(k['KeyR']||btn.retry||self.hold.retry);
+    st.retal=!!(k['KeyF']||btn.retal||self.hold.retal);
+    return st;
+  };
+}
+
+/* ---------- 主对象 ---------- */
+var G = {
+  cfg:CFG, arts:ARTS, builds:BUILDS, cellEnergy:CELL_ENERGY,
+  state:'load', acc:0, dmgFlash:0, shake:0, msg:'', msgT:0,
+  ach:(localGet('ach')==='1'||localGet('wx_ach')==='1'), code:'', build:null
+};
+
+G.boot=function(canvas){
+  G.canvas=canvas; G.ctx=canvas.getContext('2d');
+  G.input=new Input(canvas);
+  G.resize=function(){
+    var dpr=Math.min(global.devicePixelRatio||1, 2);
+    var r=canvas.getBoundingClientRect();
+    canvas.width=Math.max(320,Math.floor(r.width*dpr));
+    canvas.height=Math.max(240,Math.floor(r.height*dpr));
+    G.w=canvas.width; G.h=canvas.height;
+  };
+  G.resize();
+  global.addEventListener('resize',G.resize);
+  global.addEventListener('orientationchange',function(){ setTimeout(G.resize,200); });
+  G.lowend=(global.navigator&&navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||
+           ((global.screen&&screen.width||999)<360);
+  G.loadStart=now();
+  G.state='load';
+  G.last=now();
+  requestAnimationFrame(G.frame);
+};
+
+G.newRun=function(buildId){
+  var b=BUILDS[buildId]||BUILDS.light;
+  var p=G.code.split('-');
+  G.build=b; G.buildId=buildId;
+  G.p={
+    x:CFG.WORLD/2, y:CFG.WORLD-260, r:13, spd:196,
+    hp:b.hp, hpMax:100,
+    energy:b.energy, energyMax:Math.max(100,b.energy),
+    load:0, cells:b.cells, bagUsed:0, bagMax:20+b.bagBonus,
+    ammo:24, ammoMax:24, reloading:0, fireCd:0, muzzle:0
+  };
+  G.pistol=true;              // 实弹手枪（常规保底火力）
+  G.enemies=[]; G.loot=[]; G.cells=[]; G.bullets=[]; G.fx=[]; G.arts_fx=[];
+  G.reveal=0; G.dmgFlash=0; G.shake=0; G.overload=0; G.retalCharge=0;
+  G.retalUsed=false; G.castT=0; G.castArt=null; G.dead=false;
+  G.killCount=0; G.stripCount=0; G.artUse=0;
+  G.time=0; G.msg=''; G.msgT=0;
+  G.artCd={}; ARTS.forEach(function(a){ G.artCd[a.id]=0; });
+  var i;
+  for(i=0;i<26;i++) G.enemies.push(makeEnemy(false));
+  for(i=0;i<22;i++) G.loot.push(makeLoot());
+  for(i=0;i<4;i++) G.cells.push(makeCell());
+  G.extracted=false;
+  G.state='play';
+};
+
+function makeEnemy(elite){
+  var z=Math.random();
+  var x,y,edge=Math.floor(Math.random()*4);
+  if(edge===0){ x=rnd(0,CFG.WORLD); y=rnd(0,400); }
+  else if(edge===1){ x=rnd(0,CFG.WORLD); y=rnd(CFG.WORLD-400,CFG.WORLD); }
+  else if(edge===2){ x=rnd(0,400); y=rnd(0,CFG.WORLD); }
+  else { x=rnd(CFG.WORLD-400,CFG.WORLD); y=rnd(0,CFG.WORLD); }
+  var anom=Math.random()<0.34;
+  return { x:x,y:y,r:anom?15:12, hp:anom?70:40, hpMax:anom?70:40,
+    spd:anom?52:rnd(46,74), anom:anom, shield:anom, elite:!!elite,
+    alert:0, atkCd:0, freeze:0, hitFlash:0 };
+}
+function makeLoot(){ return { x:rnd(200,CFG.WORLD-200), y:rnd(200,CFG.WORLD-200),
+  r:8, v:1+Math.floor(Math.random()*2) }; }
+function makeCell(){ return { x:rnd(500,CFG.WORLD-200), y:rnd(200,CFG.WORLD-300), r:10, t:0 }; }
+
+function zoneOf(x,y){
+  var d=Math.max(Math.abs(x-CFG.WORLD/2),Math.abs(y-CFG.WORLD/2));
+  if(d>CFG.WORLD/2-460) return 0;
+  if(d>CFG.WORLD/2-900) return 1;
+  return 2;
+}
+function msg(t,s){ G.msg=s; G.msgT=t; }
+
+/* ---------- 更新 ---------- */
+G.update=function(dt){
+  var p=G.p, inp=G.input.sample(), i, e, z;
+  if(G.castT>0){
+    G.castT-=dt;
+    if(G.castT<=0){ fireArt(G.castArt); G.castArt=null; }
+  }
+  if(G.msgT>0) G.msgT-=dt;
+
+  // 负荷自动衰减：站定快、移动减半、跑动/受伤不衰减（纪要 3.1）
+  var moving=!inp.zero;
+  if(G.overload>0){ G.overload-=dt; if(G.overload<=0) G.overload=0; }
+  else if(p.load>0){
+    var dec = moving?CFG.LOAD_MOVE:CFG.LOAD_FAST;
+    if(inp.fire) dec*=0.6;
+    p.load=Math.max(0,p.load-dec*dt);
+  }
+  // 装填
+  if(p.reloading>0){ p.reloading-=dt; if(p.reloading<=0){ p.ammo=p.ammoMax; } }
+
+  // 移动（橙档移速 -10%，红/超载禁冲）
+  var spd=p.spd, loadPct=p.load/100;
+  if(loadPct>0.7) spd*=0.9;
+  var sc=inp.scan?1:0.62;
+  var nx=p.x+inp.x*spd*dt*sc, ny=p.y+inp.y*spd*dt*sc;
+  nx=clamp(nx,16,CFG.WORLD-16); ny=clamp(ny,16,CFG.WORLD-16);
+  if(!(inp.x===0&&inp.y===0)) p.face=Math.atan2(inp.y,inp.x); else p.face=p.face||0;
+  p.x=nx; p.y=ny; p.moving=moving;
+
+  // 扫描
+  if(inp.scan){ G.reveal=CFG.REVEAL_TIME; }
+  if(G.reveal>0) G.reveal-=dt;
+
+  // 反噬蓄力（长按 F 1.5s）
+  if(inp.retal && !G.retalUsed && p.energy>0 && G.overload<=0){
+    G.retalCharge+=dt;
+    if(G.retalCharge>=RETAL_TIME){ doRetal(); G.retalCharge=0; }
+  } else if(!inp.retal){ G.retalCharge=Math.max(0,G.retalCharge-dt*2); }
+
+  // 术式触发
+  for(i=0;i<ARTS.length;i++){
+    var a=ARTS[i];
+    if(G.artCd[a.id]>0) G.artCd[a.id]-=dt;
+    var pressed=false;
+    try{ pressed = global.__artKey && global.__artKey===a.id && global.__artConsume(); }catch(err){}
+    if(pressed) tryCast(a);
+  }
+
+  // 手枪开火
+  if(p.fireCd>0) p.fireCd-=dt;
+  if(inp.fire && p.fireCd<=0 && p.reloading<=0 && p.ammo>0){
+    p.ammo--; p.fireCd=0.14; p.muzzle=0.06;
+    G.bullets.push({x:p.x,y:p.y,vx:Math.cos(p.face)*CFG.BULLET_SPD,
+      vy:Math.sin(p.face)*CFG.BULLET_SPD,life:CFG.BULLET_LIFE,pierce:0,dmg:CFG.PISTOL_DMG,art:false});
+  }
+  if(inp.fire && p.ammo<=0 && p.reloading<=0){ p.reloading=1.5; msg(1.2,'换弹中…'); }
+  if(p.muzzle>0) p.muzzle-=dt;
+
+  // 子弹
+  for(i=G.bullets.length-1;i>=0;i--){
+    var b=G.bullets[i]; b.x+=b.vx; b.y+=b.vy; b.life--;
+    if(b.x<0||b.y<0||b.x>CFG.WORLD||b.y>CFG.WORLD||b.life<=0){ G.bullets.splice(i,1); continue; }
+    for(var j=0;j<G.enemies.length;j++){
+      var en=G.enemies[j];
+      if(dist(b,en)<en.r+4){
+        var dmg=b.dmg;
+        if(en.shield && !b.art) dmg*= (1+CFG.ANOM_DMG);   // 有护层实弹 -60%
+        en.hp-=dmg; en.hitFlash=0.12;
+        G.fx.push({x:b.x,y:b.y,t:0.2,c:b.art?'#ff9d3c':'#ffe9a8',r:6});
+        if(en.hp<=0){ killEnemy(en,j); }
+        if(!b.pierce) { G.bullets.splice(i,1); break; }
+      }
+    }
+  }
+
+  // 敌人
+  var revealAll=G.reveal>0;
+  for(i=0;i<G.enemies.length;i++){
+    e=G.enemies[i];
+    if(e.hitFlash>0) e.hitFlash-=dt;
+    if(e.freeze>0){ e.freeze-=dt; continue; }
+    var d=dist(e,p);
+    if(d<520) e.alert+=dt*1.6; else e.alert=Math.max(0,e.alert-dt);
+    if(e.alert>CFG.ALERT_TIME){
+      var ang=Math.atan2(p.y-e.y,p.x-e.x);
+      e.x+=Math.cos(ang)*e.spd*dt*0.55; e.y+=Math.sin(ang)*e.spd*dt*0.55;
+      if(d<230){ e.atkCd-=dt; if(e.atkCd<=0){ e.atkCd=1.5;
+        p.hp-=CFG.ENEMY_DMG; G.dmgFlash=0.35; G.shake=0.3;
+        if(p.load<100) p.load=Math.min(100,p.load+4);   // 受伤不衰减且加压
+        if(p.hp<=0){ return die('你被'+(e.anom?'污染异常体':'敌方观测员')+'击倒'); } } }
+      else e.atkCd=0.6;
+    }
+  }
+
+  // 战利品
+  for(i=G.loot.length-1;i>=0;i--){
+    var l=G.loot[i]; l.t+=dt; l.y+=Math.sin(l.t*2)*0.3;
+    if(dist(l,p)<p.r+14){
+      if(p.bagUsed+l.v<=p.bagMax){ p.bagUsed+=l.v; G.loot.splice(i,1); msg(1.0,'收入背包 '+p.bagUsed+'/'+p.bagMax); }
+      else msg(1.2,'背包已满——取舍时刻');
+    }
+  }
+  // 充能匣
+  for(i=G.cells.length-1;i>=0;i--){
+    var c=G.cells[i]; c.t+=dt;
+    if(dist(c,p)<p.r+16){
+      if(p.cells<CFG.CARRY_MAX){ p.cells++; p.energy=Math.min(p.energyMax,p.energy+CELL_ENERGY);
+        G.cells.splice(i,1); msg(1.2,'装填充能匣 +'+CELL_ENERGY+'  ('+p.cells+'/'+CFG.CARRY_MAX+')'); }
+      else msg(1.2,'充能匣已达上限 3 个');
+    }
+  }
+
+  // 特效
+  for(i=G.fx.length-1;i>=0;i--){ G.fx[i].t-=dt; if(G.fx[i].t<=0) G.fx.splice(i,1); }
+  for(i=G.arts_fx.length-1;i>=0;i--){ var af=G.arts_fx[i]; af.t-=dt;
+    af.r+=dt*260; if(af.t<=0) G.arts_fx.splice(i,1); }
+  if(G.dmgFlash>0) G.dmgFlash-=dt;
+  if(G.shake>0) G.shake-=dt;
+  if(G.retalUsed && G.energy<=0.01 && p.hp>0){ /* 空槽锁定 */ }
+
+  // 撤离
+  z=zoneOf(p.x,p.y);
+  G.zone=z;
+  if(z===2 && p.bagUsed>=CFG.LOOT_NEED && dist(p,{x:CFG.WORLD/2,y:CFG.WORLD/2})<CFG.ZONE_LAST){
+    return extract();
+  }
+  G.time+=dt;
+};
+
+function tryCast(a){
+  var p=G.p;
+  if(G.overload>0){ msg(1.2,'神经过载中，禁术式 15 秒'); return; }
+  if(G.castT>0) return;
+  if(G.artCd[a.id]>0){ msg(1.0,a.name+' 冷却中'); return; }
+  if(p.energy<a.energy){ msg(1.2,'装置能量不足——需装填充能匣'); return; }
+  if(p.load+a.load>100){ msg(1.4,'身体负荷将超红线，强按会触发神经过载'); return; }
+  G.castArt=a; G.castT=a.cast;   // 前摇，期间可被击中
+}
+function fireArt(a){
+  var p=G.p, i, e, d;
+  p.energy=Math.max(0,p.energy-a.energy);
+  p.load=Math.min(100,p.load+a.load);
+  G.artCd[a.id]=a.cd; G.artUse++;
+  G.arts_fx.push({x:p.x,y:p.y,r:10,t:0.5,c:a.color});
+  G.shake=0.22;
+  if(a.dash){
+    var tx=p.x+Math.cos(p.face)*a.range, ty=p.y+Math.sin(p.face)*a.range;
+    for(i=0;i<24;i++){ var tt=i/23;
+      G.fx.push({x:p.x+(tx-p.x)*tt,y:p.y+(ty-p.y)*tt,t:0.25,c:a.color,r:5}); }
+    p.x=clamp(tx,16,CFG.WORLD-16); p.y=clamp(ty,16,CFG.WORLD-16);
+    msg(1.0,'断层折跃 · 能量 -'+a.energy+' / 负荷 +'+a.load);
+  } else if(a.field){
+    var n=0;
+    for(i=0;i<G.enemies.length;i++){ e=G.enemies[i];
+      if(dist(e,p)<a.range){ e.freeze=3.5; n++; e.hitFlash=0.2; } }
+    msg(1.4,'静滞场 · 冻结 '+n+' 个目标 · 能量 -'+a.energy+' / 负荷 +'+a.load);
+  } else if(a.needTarget){
+    var best=null,bd=1e9;
+    for(i=0;i<G.enemies.length;i++){ e=G.enemies[i]; d=dist(e,p);
+      if(d<a.range&&d<bd&&e.shield){ bd=d; best=e; } }
+    if(best){ best.shield=false; best.hp-=6;
+      G.fx.push({x:best.x,y:best.y,t:0.4,c:a.color,r:20}); G.stripCount++;
+      msg(1.2,'残响护层已剥离——实弹伤害恢复'); }
+    else msg(1.2,'范围内无可剥离的污染体');
+  }
+}
+function doRetal(){
+  var p=G.p, i, e, d, hit=0;
+  var drain=p.energy;                 // 一次性倾泻当前剩余全部能量（纪要 3.1）
+  p.energy=0; G.retalUsed=true;
+  G.shake=0.6; G.dmgFlash=0.25;
+  G.arts_fx.push({x:p.x,y:p.y,r:20,t:0.7,c:'#ff5a3c'});
+  for(i=G.enemies.length-1;i>=0;i--){ e=G.enemies[i]; d=dist(e,p);
+    if(d<210){ hit++; e.shield=false; e.hp-=90+drain*1.2;
+      G.fx.push({x:e.x,y:e.y,t:0.4,c:'#ff9d3c',r:18});
+      if(e.hp<=0) killEnemy(e,i); } }
+  msg(2.2,'观测反噬 · 倾泻 '+Math.round(drain)+' 能量 · 本局术式锁死');
+  if(hit===0) msg(2.2,'观测反噬落空 · 能量已清空');
+}
+function killEnemy(e,idx){
+  G.enemies.splice(idx,1); G.killCount++;
+  G.fx.push({x:e.x,y:e.y,t:0.35,c:e.anom?'#c77dff':'#ffd166',r:16});
+  if(e.elite){ var c=makeCell(); c.x=e.x; c.y=e.y; G.cells.push(c); }
+  else if(Math.random()<0.55){ var l=makeLoot(); l.x=e.x; l.y=e.y; G.loot.push(l); }
+  if(G.enemies.length<18) G.enemies.push(makeEnemy(Math.random()<0.08));
+}
+function die(reason){
+  G.dead=true; G.state='death'; G.deathReason=reason||'阵亡';
+  G.deathAt=now();
+  var first = !G.ach;
+  if(first){ G.ach=true; ls('ach','1'); }
+  G.firstAch=first;
+  try{ if(global.__onDeath) global.__onDeath(G); }catch(e){}
+}
+function extract(){
+  G.extracted=true; G.state='extract'; G.extractAt=now();
+  try{ if(global.__onExtract) global.__onExtract(G); }catch(e){}
+}
+
+/* ---------- 渲染 ---------- */
+G.draw=function(){
+  var c=G.ctx, W=G.w, H=G.h, p=G.p, i, e;
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle='#0a0d0c'; c.fillRect(0,0,W,H);
+  if(!p) return;
+  var shx=0,shy=0;
+  if(G.shake>0){ shx=rnd(-6,6); shy=rnd(-6,6); }
+  var camx=p.x-W/2+shx, camy=p.y-H/2+shy;
+  camx=clamp(camx,0,CFG.WORLD-W); camy=clamp(camy,0,CFG.WORLD-H);
+  function tx(x){ return x-camx; } function ty(y){ return y-camy; }
+
+  // 地面 + 三区
+  c.fillStyle='#131a18'; c.fillRect(0,0,W,H);
+  c.fillStyle='#2a1512'; c.fillRect(tx(0),ty(0),CFG.WORLD,CFG.WORLD/3);
+  c.fillStyle='#20221a'; c.fillRect(tx(0),ty(CFG.WORLD/3),CFG.WORLD,CFG.WORLD/3);
+  c.fillStyle='#12211f'; c.fillRect(tx(0),ty(CFG.WORLD*2/3),CFG.WORLD,CFG.WORLD/3);
+  // 格网
+  c.strokeStyle='rgba(255,255,255,0.045)'; c.lineWidth=1;
+  for(i=0;i<=CFG.WORLD;i+=130){ c.beginPath(); c.moveTo(tx(i),ty(0)); c.lineTo(tx(i),ty(CFG.WORLD)); c.stroke();
+    c.beginPath(); c.moveTo(tx(0),ty(i)); c.lineTo(tx(CFG.WORLD),ty(i)); c.stroke(); }
+  // 撤离点
+  var ex=tx(CFG.WORLD/2), ey=ty(CFG.WORLD/2), pulse=2+Math.sin(now()/220)*2;
+  c.strokeStyle='#5cf2b0'; c.lineWidth=2;
+  c.beginPath(); c.arc(ex,ey,CFG.ZONE_LAST+pulse*6,0,6.3); c.stroke();
+  c.beginPath(); c.arc(ex,ey,8,0,6.3); c.stroke();
+  c.fillStyle='rgba(92,242,176,.10)'; c.beginPath(); c.arc(ex,ey,CFG.ZONE_LAST,0,6.3); c.fill();
+  c.fillStyle='#5cf2b0'; c.font='11px monospace'; c.textAlign='center';
+  c.fillText('撤离点 · 需 '+CFG.LOOT_NEED+' 份战利品',ex,ey-18);
+
+  // 残响富集点
+  for(i=0;i<G.cells.length;i++){ var cl=G.cells[i], cx=tx(cl.x), cy=ty(cl.y);
+    c.fillStyle='#b07dff'; c.globalAlpha=0.5+Math.sin(cl.t*4)*0.3;
+    c.beginPath(); c.arc(cx,cy,10,0,6.3); c.fill(); c.globalAlpha=1;
+    c.strokeStyle='#d9b8ff'; c.beginPath(); c.arc(cx,cy,15,0,6.3); c.stroke();
+    c.fillStyle='#e8d4ff'; c.font='10px monospace'; c.fillText('充能匣',cx,cy-16); }
+
+  // 战利品
+  for(i=0;i<G.loot.length;i++){ var l=G.loot[i], lx=tx(l.x), ly=ty(l.y);
+    c.fillStyle='#ffd166'; c.fillRect(lx-5,ly-5+Math.sin(l.t*3)*3,10,10); }
+
+  // 敌人
+  var rev=G.reveal>0;
+  for(i=0;i<G.enemies.length;i++){
+    e=G.enemies[i]; var x=tx(e.x), y=ty(e.y);
+    var vis=rev||e.alert>0.2||dist(e,p)<260;
+    if(!vis) continue;
+    if(e.shield){ c.strokeStyle='rgba(199,125,255,.85)'; c.lineWidth=2;
+      c.beginPath(); c.arc(x,y,e.r+7,0,6.3); c.stroke(); }
+    c.fillStyle=e.hitFlash>0?'#ffffff':(e.anom?'#8f6fd6':(e.elite?'#e0a04a':'#c05a4a'));
+    c.beginPath(); c.arc(x,y,e.r,0,6.3); c.fill();
+    if(e.freeze>0){ c.strokeStyle='#7fd4ff'; c.lineWidth=2;
+      c.beginPath(); c.arc(x,y,e.r+4,0,6.3); c.stroke(); }
+    if(rev||e.alert>0.2){
+      c.fillStyle='#ff8a7a'; c.fillRect(x-12,y-e.r-12,24,3);
+      c.fillStyle='#8fefb0'; c.fillRect(x-12,y-e.r-12,24*(e.hp/e.hpMax),3); }
+  }
+
+  // 特效
+  for(i=0;i<G.fx.length;i++){ var f=G.fx[i];
+    c.globalAlpha=Math.max(0,f.t*3); c.fillStyle=f.c;
+    c.beginPath(); c.arc(tx(f.x),ty(f.y),f.r,0,6.3); c.fill(); c.globalAlpha=1; }
+  for(i=0;i<G.arts_fx.length;i++){ var af=G.arts_fx[i];
+    c.globalAlpha=Math.max(0,af.t*1.6); c.strokeStyle=af.c; c.lineWidth=3;
+    c.beginPath(); c.arc(tx(af.x),ty(af.y),af.r,0,6.3); c.stroke(); c.globalAlpha=1; }
+  for(i=0;i<G.bullets.length;i++){ var b=G.bullets[i];
+    c.fillStyle=b.art?'#ff9d3c':'#ffe9a8';
+    c.beginPath(); c.arc(tx(b.x),ty(b.y),b.art?5:3,0,6.3); c.fill(); }
+
+  // 玩家
+  var px=tx(p.x), py=ty(p.y);
+  c.fillStyle='#3d7d6a'; c.beginPath(); c.arc(px,py,p.r,0,6.3); c.fill();
+  c.strokeStyle='#8fe0c8'; c.lineWidth=2; c.beginPath(); c.arc(px,py,p.r+3,0,6.3); c.stroke();
+  c.strokeStyle='#cfe'; c.beginPath(); c.moveTo(px,py);
+  c.lineTo(px+Math.cos(p.face)*26,py+Math.sin(p.face)*26); c.stroke();
+  if(p.muzzle>0){ c.fillStyle='#fff3b0'; c.beginPath();
+    c.arc(px+Math.cos(p.face)*28,py+Math.sin(p.face)*28,8,0,6.3); c.fill(); }
+  if(G.retalCharge>0){ var rt=G.retalCharge/RETAL_TIME;
+    c.strokeStyle='#ff5a3c'; c.lineWidth=3;
+    c.beginPath(); c.arc(px,py,26,-1.57,-1.57+6.28*rt); c.stroke(); }
+
+  // 扫描揭示圈
+  if(rev){ c.strokeStyle='rgba(127,212,255,.35)'; c.lineWidth=2;
+    c.beginPath(); c.arc(px,py,520,0,6.3); c.stroke(); }
+
+  drawHUD(c,W,H,p);
+};
+
+function drawHUD(c,W,H,p){
+  c.fillStyle='rgba(8,12,11,.82)'; c.fillRect(0,0,W,74);
+  c.fillStyle='#8fe0c8'; c.font='12px monospace'; c.textAlign='left';
+  c.fillText('档案 '+esc(G.code),12,20);
+  c.fillStyle='#7d8b88'; c.fillText('配装：'+G.build.name+'  |  击杀 '+G.killCount+
+    '  |  剥层 '+G.stripCount+'  |  术式 '+G.artUse,12,40);
+  var zt=['绿区 · 低风险','黄区 · 合约主战场','红区 · 棱镜断层（术式满功率）'][G.zone||0];
+  c.fillStyle=['#7fd4a0','#ffd166','#ff7a6b'][G.zone||0]; c.fillText(zt,12,60);
+
+  // 生命
+  bar(c,12,H-30,150,10,p.hp/p.hpMax,'#ff5a5a','HP '+Math.round(p.hp));
+  // 能量槽（预算型）
+  bar(c,12,H-54,150,12,p.energy/p.energyMax,'#7fd4ff',
+      '能量 '+Math.round(p.energy)+'/'+Math.round(p.energyMax)+
+      (G.retalUsed?' · 反噬已用·空槽锁定':''));
+  // 身体负荷（风险型，四档）
+  var lp=p.load/100, lc = lp<0.4?'#5cf2b0':lp<0.7?'#ffd166':lp<0.9?'#ff9d3c':'#ff3b30';
+  bar(c,12,H-78,150,10,lp,lc,'身体负荷 '+Math.round(p.load)+'%'+
+      (G.overload>0?' · 神经过载 '+Math.ceil(G.overload)+'s':''));
+  if(lp>=0.9) { c.fillStyle='rgba(255,59,48,.10)'; c.fillRect(0,0,W,H); }
+
+  // 右：背包 / 匣 / 弹药
+  c.textAlign='right'; c.font='12px monospace';
+  c.fillStyle='#ffd166'; c.fillText('战利品 '+p.bagUsed+' / '+p.bagMax+'   （撤离需 '+CFG.LOOT_NEED+'）',W-12,H-24);
+  c.fillStyle='#b07dff'; c.fillText('充能匣 '+p.cells+' / '+CFG.CARRY_MAX+
+      '   （背包 '+p.bagUsed+'/'+p.bagMax+'，匣占格）',W-12,H-44);
+  c.fillStyle=p.reloading>0?'#ff9d3c':'#e8e2c8';
+  c.fillText(p.reloading>0?'换弹…':('实弹手枪 '+p.ammo+' / '+p.ammoMax),W-12,H-64);
+
+  // 术式条
+  var bw=Math.min(180,(W-40)/3), bx=W-12-bw*3-8, by=H-118;
+  for(var i=0;i<ARTS.length;i++){ var a=ARTS[i], x=bx+i*(bw+4);
+    var ready = p.energy>=a.energy && p.load+a.load<=100 && G.artCd[a.id]<=0 && G.overload<=0;
+    c.fillStyle=ready?'rgba(20,30,28,.92)':'rgba(30,20,20,.9)';
+    c.fillRect(x,by,bw,40);
+    c.strokeStyle=ready?a.color:'#4a3a38'; c.lineWidth=1; c.strokeRect(x,by,bw,40);
+    c.fillStyle=ready?a.color:'#7a6a68'; c.font='11px monospace'; c.textAlign='left';
+    c.fillText(a.key+' '+a.name,x+6,by+15);
+    c.fillStyle='#8a9a96'; c.fillText('能'+a.energy+' 荷'+a.load+(G.artCd[a.id]>0?' CD'+G.artCd[a.id].toFixed(1):''),x+6,by+30);
+  }
+  c.textAlign='left';
+  if(G.msgT>0){ c.globalAlpha=Math.min(1,G.msgT); c.fillStyle='#0a0d0c';
+    c.fillRect(W/2-190,80,380,26); c.fillStyle='#8fe0c8'; c.textAlign='center';
+    c.font='13px monospace'; c.fillText(G.msg,W/2,97); c.globalAlpha=1; c.textAlign='left'; }
+  if(G.dmgFlash>0){ c.fillStyle='rgba(255,40,30,'+(G.dmgFlash*0.5)+')'; c.fillRect(0,0,W,H); }
+}
+function bar(c,x,y,w,h,r,col,txt){
+  c.fillStyle='rgba(0,0,0,.6)'; c.fillRect(x,y,w,h);
+  c.fillStyle=col; c.fillRect(x,y,w*clamp(r,0,1),h);
+  c.strokeStyle='rgba(255,255,255,.2)'; c.strokeRect(x,y,w,h);
+  c.fillStyle='#fff'; c.font='10px monospace'; c.textAlign='left';
+  c.fillText(txt,x+4,y-3);
+}
+
+/* ---------- 主循环 ---------- */
+G.frame=function(t){
+  var dt=Math.min(0.05,(t-G.last)/1000||0.016); G.last=t;
+  if(G.state==='load'||G.state==='ready'){
+    G.acc+=dt; G.drawIdle();
+    if(G.state==='load'&&G.acc>2.4){ try{ if(global.__onReady) global.__onReady(G); }catch(e){} G.state='ready'; }
+  } else if(false){
+    if(G.acc>2.4){ try{ if(global.__onReady) global.__onReady(G); }catch(e){} G.state='ready'; }
+  } else if(G.state==='play'){ G.update(dt); G.draw(); }
+  else if(G.state==='death'||G.state==='extract'){ G.draw(); }
+  requestAnimationFrame(G.frame);
+};
+
+G.drawIdle=function(){
+  var c=G.ctx,W=G.w,H=G.h,t=G.acc;
+  if(!W||!H) return;
+  c.fillStyle='#070a09'; c.fillRect(0,0,W,H);
+  var i;
+  for(i=0;i<70;i++){
+    var y=(i*37)%H, x=((i*91+t*40*(i%3+1))%(W+200))-100;
+    c.fillStyle=i%4===0?'rgba(176,125,255,.5)':i%4===1?'rgba(255,209,102,.4)':'rgba(95,180,150,.35)';
+    c.fillRect(x,y,3,12);
+  }
+  var gx=W*0.5, gy=H*0.55;
+  var rg=c.createRadialGradient(gx,gy,10,gx,gy,Math.max(W,H)*0.6);
+  rg.addColorStop(0,'rgba(92,242,176,.16)'); rg.addColorStop(1,'rgba(7,10,9,0)');
+  c.fillStyle=rg; c.fillRect(0,0,W,H);
+  c.textAlign='center'; c.fillStyle='rgba(143,224,200,.85)';
+  c.font='bold '+Math.max(22,Math.floor(W*0.045))+'px monospace';
+  c.fillText('危 行 合 约',gx,gy-10);
+  c.fillStyle='rgba(120,140,135,.75)'; c.font=Math.max(11,Math.floor(W*0.016))+'px monospace';
+  c.fillText('OBSERVATION CONTRACT  ·  EDEN',gx,gy+Math.max(20,W*0.035));
+};
+G.tryCast=tryCast;
+global.WXGame=G;
+})(window);
+
+;
+/* =============================================================
+   《危行合约》界面层 —— PC / 安卓共用（无外部依赖）
+   S0 前史 CG（四段式 180s，段二嵌角色创建）→ S0 主线简报
+   → 术式配装 → 局内 → 死亡入境 CG / 撤离结算
+   对应纪要 2.5 / 3 / 6 / 7 / 8
+   ============================================================= */
+(function (global) {
+'use strict';
+var G = global.WXGame;
+var $ = function(id){ return document.getElementById(id); };
+function el(tag,cls,html){ var d=document.createElement(tag); if(cls)d.className=cls;
+  if(html!==undefined)d.innerHTML=html; return d; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function isTouch(){ return ('ontouchstart' in global)||(navigator.maxTouchPoints>0); }
+function lsGet(k){ try{ return localStorage.getItem('wx_'+k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem('wx_'+k,v); }catch(e){} }
+
+var UI = { screen:'load' };
+
+/* ---------------- 启动加载 ---------------- */
+UI.initLoading=function(){
+  var cv=$('cv'); G.boot(cv);
+  var t0=Date.now();
+  var bar=$('loadBar'), tip=$('loadTip');
+  var bv=(window.WX_BUILD)||{};
+  var tips=(bv.tips&&bv.tips.length)?bv.tips:[
+    '伊甸规则残留：局部叠加于现实物理之上','术式不是魔法，是一项被时代淘汰的技术',
+    '身体负荷不会杀死你，子弹会','稀缺才珍贵：术式每次出现都是事件',
+    '观测员母世界与术式文明曾有过接触……？','左手腕只属于三件永不丢失的东西'];
+  var i=0;
+  var tm=setInterval(function(){ i++; if(bar) bar.style.width=Math.min(100,i*9)+'%';
+    if(tip&&i%3===0) tip.textContent=tips[Math.floor(Math.random()*tips.length)]; },120);
+  var done=function(){
+    clearInterval(tm); if(bar) bar.style.width='100%';
+    setTimeout(function(){ UI.splash(); },260);
+  };
+  var chk=setInterval(function(){ if(G.state==='ready'&&Date.now()-t0>1400){ clearInterval(chk); done(); } },60);
+  setTimeout(function(){ clearInterval(chk); done(); },4200);
+};
+
+/* ---------------- S0 前史 CG：四段式 180 秒（纪要 8.2） ---------------- */
+var PROLOGUE=[
+  { t:40, k:'depart', title:'段一 · 母世界最后一日',
+    lines:['中介所观测船坞 · 轨道环 07','「你被派往伊甸。那边的规则，和这里不一样。」',
+           '同事交接了密钥，家人把名字刻进了你的登舰牌。'] },
+  { t:60, k:'create', title:'段二 · 登舰身份录入终端',
+    lines:['中介所要求每位登舰观测员做最终身份确认。','—— 请录入你的观测员编号 ——'] },
+  { t:50, k:'rift', title:'段三 · 穿越棱镜断层',
+    lines:['舰体穿过断层，舷窗外第一次出现破碎的伊甸大陆。',
+           '扫描仪捕捉到三段不属于本次任务的残响……',
+           '碎片 A 末世前孩子在刻字 / B 物资箱上的手写字条 / C 一段陌生频率 —— 只埋不收。'] },
+  { t:30, k:'sleep', title:'段四 · 协议压制',
+    lines:['伊甸协议开始强制降权。','智能手枪从完整观测形态收缩，核心舱空槽暴露在冷光下。',
+           '观测员被推入休眠舱 —— S0 前史结束，S0 赛季主线开始。'] }
+];
+UI.splash=function(){
+  UI.screen='prologue'; UI.pSeg=0; UI.pT=0;
+  $('layer').innerHTML=''; removePad();
+  var L=$('layer');
+  var wrap=el('div','film'); wrap.id='film';
+  wrap.innerHTML=
+    '<div class="filmBar"><span id="filmSeg">段一 / 四</span><span id="filmTime">0:40</span>'+
+    '<button class="skip" id="btnSkip">跳过前史 ▶</button></div>'+
+    '<div class="filmStage"><canvas id="fcv" width="480" height="270"></canvas>'+
+    '<div id="filmTitle" class="filmTitle"></div><div id="filmLine" class="filmLine"></div></div>'+
+    '<div class="filmNote">S0 · 前史 CG 不可玩、不承载教学、账号级仅播一次 · 智能手枪 8 秒残响特写位于段四 · 可跳过无惩罚</div>';
+  L.appendChild(wrap);
+  UI.drawFilm('depart',0); UI.filmStep(0);
+  UI.pLast=Date.now();
+  UI.pTimer=setInterval(function(){ UI.pT++; UI.filmStep(UI.pT); },1000);
+  $('btnSkip').onclick=UI.confirmSkip;
+  // 老账号（已看过前史）不重播，直接进主线
+  if(lsGet('prologue_seen')==='1'){
+    if(!lsGet('pid')){ UI.pSeg=1; UI.pT=0; UI.charCreate(); return; }
+    UI.confirmSkip();
+  }
+};
+UI.filmStep=function(t){
+  var seg=PROLOGUE[UI.pSeg]; if(!seg) return;
+  var fs=$('filmSeg'), ft=$('filmTime');
+  var left=Math.max(0,seg.t-t);
+  if(fs) fs.textContent=['段一 / 四','段二 / 四','段三 / 四','段四 / 四'][UI.pSeg];
+  if(ft) ft.textContent='0:'+String(left).padStart(2,'0');
+  var ti=$('filmTitle'), li=$('filmLine');
+  if(ti&&li){
+    ti.textContent=seg.title;
+    var n=Math.min(seg.lines.length, Math.floor((t/seg.t)*seg.lines.length)+1);
+    li.innerHTML=seg.lines.slice(0,n).join('<br>');
+  }
+  if(t>=seg.t){
+    UI.pSeg++; UI.pT=0;
+    if(UI.pSeg>=PROLOGUE.length){ UI.confirmSkip(); return; }
+    if(UI.pSeg===1){ clearInterval(UI.pTimer); UI.charCreate(); return; }
+    UI.filmStep(0);
+  }
+};
+UI.confirmSkip=function(){
+  clearInterval(UI.pTimer);
+  lsSet('prologue_seen','1');
+  restoreCode();
+  UI.briefing();
+};
+UI.drawFilm=function(kind,prog){
+  var cv=$('fcv'); if(!cv) return; var c=cv.getContext('2d'), W=480, H=270;
+  var i;
+  c.fillStyle='#070a09'; c.fillRect(0,0,W,H);
+  if(kind==='depart'){           // 母世界：冷白秩序感
+    c.fillStyle='#0e1620'; c.fillRect(0,0,W,H);
+    c.strokeStyle='rgba(160,200,255,.25)';
+    for(i=0;i<12;i++){ var yy=i*24+prog*24; if(yy>H) yy-=H;
+      c.beginPath(); c.moveTo(0,yy); c.lineTo(W,yy); c.stroke(); }
+    c.fillStyle='#cfe4ff'; c.font='bold 20px monospace'; c.textAlign='center';
+    c.fillText('MEDIATION STATION · ORBIT 07',W/2,H/2-10);
+    c.fillStyle='#7f9dc4'; c.font='12px monospace';
+    c.fillText('登舰通道已开启 · 观测协议待签署',W/2,H/2+18);
+  } else if(kind==='create'){    // 身份录入终端
+    c.fillStyle='#08130f'; c.fillRect(0,0,W,H);
+    c.strokeStyle='#5cf2b0'; c.lineWidth=2; c.strokeRect(60,50,W-120,H-100);
+    c.fillStyle='#5cf2b0'; c.font='14px monospace'; c.textAlign='left';
+    c.fillText('> OBSERVER IDENTITY TERMINAL',80,80);
+    c.fillText('> AWAITING INPUT_'+(Math.floor(prog*2)%2?'█':''),80,110);
+    c.fillStyle='#2f6b58'; c.fillText('ED-________-_____',80,150);
+    c.fillStyle='#7f9c92'; c.fillText('（下方表单即该终端的输入界面）',80,200);
+  } else if(kind==='rift'){      // 穿越棱镜断层：三路碎片各露一角
+    c.fillStyle='#0a0d0c'; c.fillRect(0,0,W,H);
+    for(i=0;i<40;i++){ var x=(i*37+prog*420)%W, y=(i*71)%H;
+      c.fillStyle=i%3===0?'rgba(199,125,255,.7)':i%3===1?'rgba(255,209,102,.6)':'rgba(127,212,255,.6)';
+      c.fillRect(x,y,3,14); }
+    c.fillStyle='rgba(176,125,255,.9)'; c.font='20px monospace'; c.textAlign='center';
+    c.fillText('伊 甸',W/2,H/2-6);
+    c.fillStyle='#8fa39e'; c.font='11px monospace';
+    c.fillText('三路视角互不认知 · 关联只在观测员扫描仪中并置',W/2,H/2+22);
+  } else if(kind==='sleep'){     // 协议压制 + 智能手枪残响特写
+    var p=prog;
+    c.fillStyle='#050807'; c.fillRect(0,0,W,H);
+    var gx=W/2-60, gy=H/2-30, gw=120*(1-p*0.35), gh=60*(1-p*0.35);
+    var grd=c.createLinearGradient(gx,gy,gx+gw,gy+gh);
+    grd.addColorStop(0,'#2b3a36'); grd.addColorStop(1,'#0f1715');
+    c.fillStyle=grd; c.fillRect(gx,gy,gw,gh);
+    c.strokeStyle='rgba(140,224,200,'+(1-p*0.5)+')'; c.lineWidth=2; c.strokeRect(gx,gy,gw,gh);
+    c.fillStyle='#040706'; c.fillRect(gx+gw/2-14,gy+gh/2-10,28,20);
+    c.strokeStyle='#3d5c53'; c.strokeRect(gx+gw/2-14,gy+gh/2-10,28,20);
+    for(i=0;i<26;i++){ var a=i*0.24+prog*6, rr=10+i*2.4*(1-p);
+      c.fillStyle='rgba(255,209,102,'+Math.max(0,0.7-p)+')';
+      c.fillRect(gx+gw/2+Math.cos(a)*rr-2, gy+gh/2+Math.sin(a)*rr-2, 4,4); }
+    c.fillStyle='#8fe0c8'; c.font='12px monospace'; c.textAlign='center';
+    c.fillText(p<0.55?'观测协议压制中……':'核心舱空槽 · 原厂装置无法自循环',W/2,H-30);
+  }
+};
+
+/* ---------------- 段二：角色创建（嵌在 CG 内部） ---------------- */
+function makeCode(pid){
+  var d=(String(pid).match(/\d/g)||[]).join(''); if(d.length<2) d=('0000'+d).slice(-4);
+  var head=d.slice(-2), c, i, taken={};
+  try{ (lsGet('used')||'').split(',').forEach(function(x){ taken[x]=1; }); }catch(e){}
+  for(i=0;i<400;i++){ c=head+String(Math.floor(Math.random()*1000)).padStart(3,'0'); if(!taken[c]) break; }
+  lsSet('used',((lsGet('used')||'').split(',').filter(Boolean).concat([c])).join(','));
+  return 'ED-'+String(pid).toUpperCase().replace(/[^A-Z0-9_]/g,'_')+'-'+c;
+}
+function restoreCode(){
+  var pid=lsGet('pid');
+  if(pid){ G.code=makeCode(pid); G.pid=pid; }
+  else if(!G.code){ G.code='ED-ANONYMOUS-00000'; }
+  return G.code;
+}
+UI.charCreate=function(){
+  UI.screen='create';
+  clearInterval(UI.pTimer);
+  $('layer').innerHTML=''; removePad();
+  var L=$('layer');
+  var box=el('div','panel wide');
+  box.innerHTML='<h2>登舰身份录入终端</h2>'+
+    '<div class="sub">S0 前史 CG 段二 · 角色创建嵌入世界观合理节点，CG 未被打断</div>'+
+    '<label>观测员编号 / 呼号</label>'+
+    '<input id="inName" maxlength="14" placeholder="例：OBSERVER_7392" value="OBSERVER_'+
+      String(Math.floor(Math.random()*9000)+1000)+'">'+
+    '<div class="row"><div><label>外观母题</label>'+
+      '<select id="inSkin"><option value="a">中介所制式 · 冷白</option>'+
+      '<option value="b">伊甸改良 · 陶土</option><option value="c">遗构逆向 · 紫纹</option></select></div>'+
+    '<div><label>语音库</label><select id="inVoice">'+
+      '<option>标准观测口译</option><option>低噪场域口译</option><option>静默型（仅文本）</option></select></div></div>'+
+    '<div class="codeBox">档案编码预览<br><b id="codePrev">ED-———-—————</b>'+
+    '<div class="tiny">前缀 ED 全服固定 · 中段随 ID · 后 5 位终身不变：前 2 位取 ID 数字倒数第 2/1 位（位置固定非随机抽），'+
+    '后 3 位系统随机并全服唯一索引 · 内部 UID 永不出现在客户端</div></div>'+
+    '<button class="primary" id="btnDone">确认录入，继续前史 ▸</button>';
+  L.appendChild(box);
+  var inp=$('inName');
+  var upd=function(){ var v=inp.value.trim()||'ANON';
+    var d=(v.match(/\d/g)||[]).join(''); if(d.length<2) d=('0000'+d).slice(-4);
+    $('codePrev').textContent='ED-'+v.toUpperCase().replace(/[^A-Z0-9_]/g,'_')+'-'+d.slice(-2)+'···'; };
+  inp.oninput=upd; upd();
+  $('btnDone').onclick=function(){
+    var v=(inp.value.trim()||'ANON').toUpperCase().replace(/[^A-Z0-9_]/g,'_');
+    G.code=makeCode(v); G.pid=v; G.skin=$('inSkin').value; G.voice=$('inVoice').value;
+    lsSet('pid',v); lsSet('skin',G.skin); lsSet('voice',G.voice);
+    UI.pSeg=2; UI.pT=0; UI.splash2();
+  };
+};
+UI.splash2=function(){
+  UI.screen='prologue';
+  $('layer').innerHTML=''; removePad();
+  var wrap=el('div','film');
+  wrap.innerHTML='<div class="filmBar"><span>段三 / 四 → 段四 / 四</span>'+
+    '<button class="skip" id="btnSkip2">跳过 ▶</button></div>'+
+    '<div class="filmStage"><canvas id="fcv" width="480" height="270"></canvas>'+
+    '<div id="filmTitle" class="filmTitle"></div><div id="filmLine" class="filmLine"></div></div>';
+  $('layer').appendChild(wrap);
+  $('btnSkip2').onclick=UI.confirmSkip;
+  UI.pT=0;
+  clearInterval(UI.pTimer);
+  UI.pTimer=setInterval(function(){
+    var seg=PROLOGUE[UI.pSeg]; if(!seg){ clearInterval(UI.pTimer); return; }
+    UI.pT++;
+    UI.drawFilm(seg.k, UI.pT/seg.t);
+    var ti=$('filmTitle'), li=$('filmLine');
+    if(ti){ ti.textContent=seg.title;
+      li.innerHTML=seg.lines.slice(0,Math.min(seg.lines.length,
+        Math.floor((UI.pT/seg.t)*seg.lines.length)+1)).join('<br>'); }
+    if(UI.pT>=seg.t){ UI.pT=0; UI.pSeg++;
+      if(UI.pSeg>=PROLOGUE.length){ clearInterval(UI.pTimer); UI.confirmSkip(); } }
+  },1000);
+};
+
+/* ---------------- S0 赛季主线入口（简报） ---------------- */
+UI.briefing=function(){
+  UI.screen='brief';
+  clearInterval(UI.pTimer);
+  $('layer').innerHTML=''; removePad();
+  restoreCode();
+  var L=$('layer');
+  var ach=lsGet('ach')==='1';
+  var box=el('div','panel wide');
+  box.innerHTML='<h2>S0 · 赛季主线（首个可玩赛季）</h2>'+
+   '<div class="sub">S0 前史已播完。以下是本季四章主线；本原型直接开放全部三类地图区，供验证核心循环。</div>'+
+   '<div class="chapter"><b>第一章 苏醒</b><span>前哨认门 · 首次扫描 · 首次进绿区 · 首次撤离</span></div>'+
+   '<div class="chapter"><b>第二章 现场</b><span>首次遇污染异常体 · 首次放术式 · 首次装匣</span></div>'+
+   '<div class="chapter"><b>第三章 借力</b><span>棱镜断层开放 · 原厂装置觉醒 · 拿临时核心 · 首次观测反噬</span></div>'+
+   '<div class="chapter"><b>第四章 落地</b><span>前哨被发现 · 暴露/隐蔽抉择 · 防守合约</span></div>'+
+   '<div class="kv"><span>档案编码</span><b>'+esc(G.code)+'</b></div>'+
+   '<div class="kv"><span>初遇成就</span><b>'+(ach?'已解锁「伊甸的初遇者」':'未解锁（首次死亡入境时永久解锁）')+'</b></div>'+
+   '<div class="kv"><span>原厂装置</span><b>核心舱空 · 缺核心模块，无法自循环</b></div>'+
+   '<div class="tiny">红线：付费不卖战力 · 负荷不致死 · 术式不做持续输出 · 全部 CG 可跳过无惩罚</div>'+
+   '<button class="primary" id="btnPrep">进入配装 ▸</button>'+
+   '<button class="ghost" id="btnReplay">重看前史 CG</button>';
+  L.appendChild(box);
+  $('btnPrep').onclick=UI.loadout;
+  $('btnReplay').onclick=function(){ UI.pSeg=0; UI.pT=0; UI.splash(); };
+};
+
+/* ---------------- 术式配装（独立页，明码五件事） ---------------- */
+UI.loadout=function(){
+  UI.screen='loadout';
+  $('layer').innerHTML=''; removePad();
+  var L=$('layer');
+  var box=el('div','panel wide');
+  var h='<h2>术式配装 · 本土适配装置</h2>'+
+    '<div class="sub">3 活跃 + 1 备用。每张卡明码：能量 / 负荷 / 前摇 / 范围 / 克制。禁止隐藏公式。</div>'+
+    '<div class="arts">';
+  G.arts.forEach(function(a){
+    h+='<div class="art"><div class="artTop"><b>'+a.key+' '+a.name+'</b>'+
+      '<span class="tag">'+a.cat+'</span></div>'+
+      '<div class="artRow"><span>能量 <b>'+a.energy+'</b></span><span>负荷 <b>'+a.load+'</b></span>'+
+      '<span>前摇 '+a.cast+'s</span><span>范围 '+a.range+'</span></div>'+
+      '<div class="artDesc">'+esc(a.desc)+'</div></div>';
+  });
+  h+='</div><h3>进图前定打法姿态 —— 匣与背包争同一份空间</h3><div class="builds">';
+  Object.keys(G.builds).forEach(function(k){ var b=G.builds[k];
+    h+='<div class="build" data-k="'+k+'"><b>'+b.name+'</b><div class="tiny">'+b.desc+'</div>'+
+      '<div class="brow">底裤能量 '+b.energy+' · 初始匣 '+b.cells+'/3 · 背包 '+(20+b.bagBonus)+' 格</div></div>';
+  });
+  h+='</div><div class="tiny" style="margin-top:8px">充能匣单匣 +'+G.cellEnergy+
+    ' 能量，占 1 格，整匣消耗不拆分；智能手枪观测反噬将一次性倾泻当前全部剩余能量（同一本账）。</div>'+
+    '<button class="primary" id="btnGo">携带此配装进入伊甸 ▸</button>';
+  box.innerHTML=h; L.appendChild(box);
+  var sel=lsGet('build')||'light';
+  function paint(){ Array.prototype.forEach.call(box.querySelectorAll('.build'),function(d){
+    d.classList.toggle('on', d.dataset.k===sel); }); }
+  Array.prototype.forEach.call(box.querySelectorAll('.build'),function(d){
+    d.onclick=function(){ sel=d.dataset.k; lsSet('build',sel); paint(); }; });
+  paint();
+  $('btnGo').onclick=function(){ UI.startRun(sel); };
+};
+
+/* ---------------- 虚拟按键 ---------------- */
+function removePad(){ var o=document.getElementById('padHost'); if(o&&o.parentNode) o.parentNode.removeChild(o); }
+var PAD_BTN=[['fire','开火'],['scan','扫描'],['art:strip','剥离'],['art:phase','折跃'],
+             ['art:still','静滞'],['cell','装匣'],['retal','反噬']];
+function ensurePad(){
+  var host=document.getElementById('padHost');
+  if(host) return host;
+  host=el('div','pad'); host.id='padHost';
+  host.innerHTML='<div class="stick" data-stick><i></i></div><div class="btns">'+
+    PAD_BTN.map(function(b){ return '<button data-act="'+b[0]+'"'+(b[0]==='retal'?' class="danger"':'')+'>'+
+      b[1]+'</button>'; }).join('')+'</div>';
+  document.getElementById('stage').appendChild(host);
+  var inp=G.input, stick=host.querySelector('[data-stick]'), knob=stick.querySelector('i');
+  var id=null, cx=0, cy=0;
+  stick.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation();
+    var t=e.changedTouches[0]; if(id===null){ id=t.identifier; cx=t.clientX; cy=t.clientY; } },{passive:false});
+  stick.addEventListener('touchmove',function(e){ e.preventDefault(); e.stopPropagation();
+    for(var i=0;i<e.touches.length;i++){ var t=e.touches[i]; if(t.identifier!==id) continue;
+      var dx=t.clientX-cx, dy=t.clientY-cy, d=Math.sqrt(dx*dx+dy*dy)||1, m=Math.min(d,60)/60;
+      inp.padX=dx/d*m; inp.padY=dy/d*m;
+      knob.style.left=(30+m*dx/d*22-25)+'px'; knob.style.top=(30+m*dy/d*22-25)+'px'; } },{passive:false});
+  function up(e){ for(var i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===id){
+    id=null; inp.padX=inp.padY=0; knob.style.left=''; knob.style.top=''; } } }
+  stick.addEventListener('touchend',up); stick.addEventListener('touchcancel',up);
+  host.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  host.addEventListener('touchstart',function(e){
+    var b=e.target.closest?e.target.closest('button[data-act]'):null; if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var a=b.dataset.act;
+    if(a==='cell') UI.cellKey();
+    else if(a.indexOf('art:')===0) UI.tryArt(a.slice(4));
+    else inp.hold[a]=true;
+  },{passive:false});
+  function bup(e){ var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(b&&b.dataset.act.indexOf('art:')!==0&&b.dataset.act!=='cell') inp.hold[b.dataset.act]=false; }
+  host.addEventListener('touchend',bup); host.addEventListener('touchcancel',bup);
+  // PC 鼠标也可点
+  host.addEventListener('mousedown',function(e){ var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(!b) return; var a=b.dataset.act;
+    if(a==='cell') UI.cellKey(); else if(a.indexOf('art:')===0) UI.tryArt(a.slice(4)); else inp.hold[a]=true; });
+  host.addEventListener('mouseup',function(e){ var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(b) inp.hold[b.dataset.act]=false; });
+  return host;
+}
+
+UI.startRun=function(buildId){
+  $('layer').innerHTML='';
+  G.newRun(buildId);
+  UI.screen='play';
+  if(isTouch()) ensurePad(); else removePad();
+  var k=$('hudKeys'); if(k) k.style.display=isTouch()?'none':'block';
+  msgBig('S0 合约开始 · 绿区搜刮 → 红区撤离','#8fe0c8');
+};
+UI.tryArt=function(id){ var a=G.arts.filter(function(x){return x.id===id;})[0]; if(a) G.tryCast(a); };
+UI.cellKey=function(){ var p=G.p;
+  if(p.cells<3){ p.cells++; p.energy=Math.min(p.energyMax,p.energy+G.cellEnergy);
+    G.msg='装填充能匣 +'+G.cellEnergy; G.msgT=1.2; }
+  else { G.msg='充能匣已达上限 3 个'; G.msgT=1.2; } };
+function msgBig(t,c){ G.msg=t; G.msgT=2.4; }
+
+/* ---------------- 死亡入境 CG（被击杀端，纪要 6.1） ---------------- */
+global.__onDeath=function(GM){
+  UI.screen='death';
+  removePad();
+  var first=GM.firstAch;
+  if(first) lsSet('ach','1');
+  var L=$('layer');
+  L.innerHTML='';
+  var box=el('div','panel cg');
+  box.innerHTML='<h2 class="cgT">死 亡 入 境</h2>'+
+    '<div class="cgStage" id="cgStage"><canvas id="cgcv" width="420" height="200"></canvas>'+
+    '<div id="cgLine" class="cgLine"></div></div>'+
+    '<div class="kv"><span>击杀者</span><b>'+esc(GM.deathReason)+'</b></div>'+
+    '<div class="kv"><span>损失清单</span><b>战术背包 '+GM.p.bagUsed+' 份战利品 · 充能匣 '+GM.p.cells+
+      ' 个（安全箱内容不掉落）</b></div>'+
+    '<div class="kv"><span>本局小传</span><b>击杀 '+GM.killCount+' · 剥层 '+GM.stripCount+
+      ' · 术式 '+GM.artUse+' · 存活 '+GM.time.toFixed(0)+'s</b></div>'+
+    '<div class="kv"><span>举报 / 补偿</span><b>一键举报 · 一键补偿入口（占位）</b></div>'+
+    (first?'<div class="ach">✦ 成就解锁「伊甸的初遇者」<br>'+
+      '<span class="tiny">账号终身一次：称号 + 残响第一页 + 残响之匣 + 智能手枪初遇纹。'+
+      '全部零战力、不可交易、不可付费补发。</span></div>'
+      :'<div class="tiny">「伊甸的初遇者」已于此前解锁，本局不再重复发放（账号终身一次）。</div>')+
+    '<button class="primary" id="btnAgain">返回配装 ▸</button>'+
+    '<button class="ghost" id="btnSkipCg">跳过演出</button>';
+  L.appendChild(box);
+  drawDeathCG(first);
+  var i=0, lines= first
+    ? ['观测残响 · 回放击杀者最后 1.5 秒','伊甸文字浮现：「见证者亦是被见证者」','你第一次被伊甸记住 —— 残响第一页已归档']
+    : ['观测残响 · 回放','伊甸文字在视野边缘散开','结算'];
+  var tm=setInterval(function(){ i++; var d=$('cgLine'); if(!d){ clearInterval(tm); return; }
+    d.innerHTML=esc(lines.slice(0,Math.min(lines.length,i)).join('<br>'));
+    if(i>lines.length+1) clearInterval(tm); },900);
+  $('btnSkipCg').onclick=function(){ clearInterval(tm); };
+  $('btnAgain').onclick=function(){ clearInterval(tm); UI.loadout(); };
+};
+function drawDeathCG(first){
+  var cv=$('cgcv'); if(!cv) return; var c=cv.getContext('2d'),W=420,H=200,t=0;
+  var tm=setInterval(function(){ t+=0.05;
+    if(!document.getElementById('cgcv')){ clearInterval(tm); return; }
+    c.fillStyle='#050807'; c.fillRect(0,0,W,H);
+    var a=Math.max(0,1-t/6);
+    for(var i=0;i<60;i++){ var x=(i*67+t*40)%W, y=(i*113+t*22)%H;
+      c.fillStyle='rgba(127,212,255,'+(0.35*a)+')'; c.fillRect(x,y,2,10); }
+    c.strokeStyle='rgba(176,125,255,'+a+')'; c.lineWidth=2;
+    c.strokeRect(W/2-70,H/2-40,140,80);
+    c.fillStyle='#8fe0c8'; c.font='13px monospace'; c.textAlign='center';
+    c.fillText('OBSERVATION ECHO',W/2,H/2+4);
+    if(first){ c.fillStyle='rgba(255,209,102,'+a+')'; c.font='16px monospace';
+      c.fillText('见证者亦是被见证者',W/2,H/2+34); }
+    if(t>6.5) clearInterval(tm);
+  },50);
+}
+
+/* ---------------- 撤离结算 ---------------- */
+global.__onExtract=function(GM){
+  UI.screen='extract';
+  removePad();
+  var L=$('layer');
+  L.innerHTML='';
+  var box=el('div','panel');
+  box.innerHTML='<h2 style="color:#5cf2b0">撤 离 成 功</h2>'+
+    '<div class="sub">红区核心撤离点 · 携出 '+GM.p.bagUsed+' 份战利品</div>'+
+    '<div class="kv"><span>击杀 / 剥层 / 术式</span><b>'+GM.killCount+' / '+GM.stripCount+' / '+GM.artUse+'</b></div>'+
+    '<div class="kv"><span>剩余能量 / 负荷</span><b>'+Math.round(GM.p.energy)+' / '+Math.round(GM.p.load)+'%</b></div>'+
+    '<div class="kv"><span>安全箱</span><b>内容全部带回（死亡不掉落）</b></div>'+
+    '<div class="tiny">背包死亡全掉、安全箱永不丢。前哨四阶段、制造台 S1 不开、交易行 S2 起开放 —— 本原型未包含。</div>'+
+    '<button class="primary" id="btnAgain2">再来一局 ▸</button>';
+  L.appendChild(box);
+  $('btnAgain2').onclick=function(){ UI.loadout(); };
+};
+
+/* ---------------- PC 热键：1/2/3 术式，R 装匣 ---------------- */
+addEventListener('keydown',function(e){
+  if(UI.screen!=='play'||!G.p) return;
+  var k=e.key;
+  if(k==='1') UI.tryArt('strip');
+  else if(k==='2') UI.tryArt('phase');
+  else if(k==='3') UI.tryArt('still');
+  else if(k==='r'||k==='R') UI.cellKey();
+});
+UI.makeCode=makeCode; UI.restoreCode=restoreCode;
+global.WXUI=UI;
+})(window);
+
+;
+/* =============================================================
+   《危行合约》对局 HUD —— 参照《三角洲行动》手游操作布局重写
+   左下：固定移动摇杆（推到底=冲刺） | 左上：设置
+   左中：蹲 / 趴 / 跳跃                右下：开火（大）
+   右中：开镜、换弹、切枪、药品、投掷  右侧：探头 ← →
+   底部：血量 + 护甲                   顶部：剩余时间 / 撤离点 / 战利品 / 击杀
+   ============================================================= */
+(function (global) {
+'use strict';
+var DZ = {};
+var G = null, root = null, cv = null;
+var btn = {}, wepEls = [], hpFill, hpTxt, ammoEl, tipEl, toastEl, menuEl, bagEl, hitEl, dmgEl, stick, knob;
+var T = 0;            // 本局时间
+var OVER = 900;       // 15 分钟
+var HP = 100, HPMAX = 100, ARMOR = 0;
+var KILLS = 0, CARRY = 0;
+var LOOTERS = 4;      // 战利品价值
+var DEAD = false;
+var weapon = 0;       // 0 主武器(突击) 1 副武器(手枪)
+var ammo = [30, 15], ammoMax = [30, 15];
+var reloading = 0, ads = false, peeking = 0;
+var fireT = 0, holdFire = false, burst = 0;
+var firing=false,needFire=false,adsOn=false;
+var DZU_MX=0,DZU_MY=0,DZU_MAG=0,DZU_PEEK=0,DZU_HEAL=false,DZU_THROW=false,DZU_RELOAD=false,DZU_LOOT=null,DZU_LOOTD=0;
+var meds = 2, throwN = 1, healT = 0;
+var lastHitAt = 0;
+var M = { x: 0, y: 0, active: false, id: null, cx: 0, cy: 0, r: 70 };
+var SAVE = 'weixing_dz_save_v1';
+var store = { cash: 0, stash: 0, raids: 0, exf: 0 };
+try { Object.assign(store, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+function mkBtn(id, label, sub, cls, x, y, size) {
+  var b = document.createElement('div');
+  b.id = id; b.className = 'dzBtn' + (cls ? ' ' + cls : '');
+  b.innerHTML = label + (sub ? '<span class="sub">' + sub + '</span>' : '');
+  var s = size || 64;
+  b.style.width = b.style.height = s + 'px';
+  if (x != null) {
+    if (x[0] === 'R') b.style.right = x[1] + 'px'; else b.style.left = x[1] + 'px';
+    if (y[0] === 'B') b.style.bottom = y[1] + 'px'; else b.style.top = y[1] + 'px';
+  }
+  root.appendChild(b); btn[id] = b; return b;
+}
+function bind(el, name, fn) {
+  el.addEventListener('touchstart', function (e) { e.preventDefault(); e.stopPropagation(); fn(true); }, { passive: false });
+  el.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); fn(false); }, { passive: false });
+  el.addEventListener('mousedown', function (e) { e.stopPropagation(); fn(true); });
+  global.addEventListener('mouseup', function () { fn(false); });
+}
+
+/* ---------------- 摇杆 ---------------- */
+function stickInit() {
+  stick = document.createElement('div'); stick.id = 'dzStick';
+  knob = document.createElement('div'); knob.id = 'dzKnob'; stick.appendChild(knob); root.appendChild(stick);
+  var S = 132, K = 58;
+  function place(cx, cy) {
+    stick.style.left = (cx - S / 2) + 'px'; stick.style.top = (cy - S / 2) + 'px';
+    stick.style.width = stick.style.height = S + 'px';
+    knob.style.width = knob.style.height = K + 'px';
+    M.cx = cx; M.cy = cy; M.r = S / 2 - K / 2;
+  }
+  function rel() { var r = cv.getBoundingClientRect(); place(r.width * 0.19, r.height * 0.74); }
+  function move(kx, ky) {
+    var dx = kx - M.cx, dy = ky - M.cy, d = Math.hypot(dx, dy) || 1;
+    if (d > M.r) { dx = dx / d * M.r; dy = dy / d * M.r; }
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    M.x = dx / M.r; M.y = dy / M.r;
+  }
+  stick.addEventListener('touchstart', function (e) {
+    e.preventDefault(); e.stopPropagation(); rel(); M.active = true;
+    var t = e.changedTouches[0]; M.id = t.identifier; move(t.clientX, t.clientY);
+  }, { passive: false });
+  root.addEventListener('touchmove', function (e) {
+    if (!M.active) return;
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (M.id == null || t.identifier === M.id) { e.preventDefault(); move(t.clientX, t.clientY); }
+    }
+  }, { passive: false });
+  function up(e) {
+    if (!M.active) return;
+    if (e && e.changedTouches) { for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === M.id) M.active = false; }
+    else M.active = false;
+    if (!M.active) { M.x = M.y = 0; knob.style.transform = ''; }
+  }
+  root.addEventListener('touchend', up); root.addEventListener('touchcancel', up);
+  global.addEventListener('resize', function () { if (!M.active) rel(); });
+  setTimeout(rel, 30);
+  DZ.relStick = rel;
+}
+
+/* ---------------- 构建界面 ---------------- */
+function build() {
+  root = document.createElement('div'); root.id = 'dz';
+  cv = $('cv'); cv.parentNode.insertBefore(root, cv.nextSibling);
+  stickInit();
+  /* 顶部信息条 */
+  var top = document.createElement('div'); top.className = 'dzTop'; top.id = 'dzTop';
+  top.innerHTML = '<div class="dzChip">剩余<b id="dzTime">15:00</b><small>对局时限</small></div>' +
+    '<div class="dzChip">撤离点<b id="dzEx">3</b><small>最近距离</small></div>' +
+    '<div class="dzChip">战利品<b id="dzCarry">0.0</b><small>万</small></div>' +
+    '<div class="dzChip">击杀<b id="dzKill">0</b><small>敌兵</small></div>';
+  root.appendChild(top);
+  /* 左侧动作列 */
+  var side = document.createElement('div'); side.className = 'dzSide'; side.style.bottom = '150px';
+  side.appendChild(mkBtn('bC', '蹲', '', '', ['L', 14]));
+  side.appendChild(mkBtn('bP', '趴', '', '', ['L', 14]));
+  side.appendChild(mkBtn('bJ', '跳', '', '', ['L', 14]));
+  root.appendChild(side);
+  /* 左右探头 */
+  mkBtn('bQL', '←', '探头', 'sm', ['L', 96], ['B', 330], 52);
+  mkBtn('bQR', '→', '探头', 'sm', ['L', 168], ['B', 330], 52);
+  /* 右侧武器与道具 */
+  var weps = document.createElement('div'); weps.id = 'dzWeps'; weps.style.bottom = '250px'; root.appendChild(weps);
+  mkBtn('bAim', '开镜', '', '', ['R', 92], ['B', 190], 66);
+  mkBtn('bThrow', '投掷', '烟雾', 'sm', ['R', 176], ['B', 186], 56);
+  mkBtn('bMed', '治疗', '', 'warn', ['R', 18], ['B', 178], 64);
+  mkBtn('bFire', '开火', '', 'big', ['R', 30], ['B', 26], 118);
+  mkBtn('bReload', '换弹', '', 'sm', ['R', 168], ['B', 96], 58);
+  mkBtn('bBag', '背包', '战利品', 'sm', ['L', 12], ['T', 64], 56);
+  mkBtn('bSet', '≡', '', 'sm', ['R', 14], ['T', 64], 44);
+  /* 血量与护甲 */
+  var hw = document.createElement('div'); hw.id = 'dzHpWrap';
+  hw.innerHTML = '<div id="dzHpBar"><div id="dzHpFill"></div></div><div id="dzHpTxt">100 / 100　护甲 0</div>';
+  root.appendChild(hw);
+  btn.bAim.style.borderRadius = btn.bReload.style.borderRadius = btn.bMed.style.borderRadius =
+    btn.bThrow.style.borderRadius = btn.bBag.style.borderRadius = btn.bSet.style.borderRadius = '16px';
+  var am = document.createElement('div'); am.id = 'dzAmmo'; am.innerHTML = '<b>30</b><span>/ 30</span><br><small>突击步枪 · 全自动</small>'; root.appendChild(am);
+  var ct = document.createElement('div'); ct.id = 'dzCenter'; ct.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; root.appendChild(ct);
+  hitEl = document.createElement('div'); hitEl.id = 'dzHit'; root.appendChild(hitEl);
+  dmgEl = document.createElement('div'); dmgEl.id = 'dzDmg'; root.appendChild(dmgEl);
+  tipEl = document.createElement('div'); tipEl.id = 'dzTip'; tipEl.className = 'dzHide'; root.appendChild(tipEl);
+  toastEl = document.createElement('div'); toastEl.id = 'dzToast'; root.appendChild(toastEl);
+  /* 武器栏 */
+  ['突击步枪', '手枪'].forEach(function (n, i) {
+    var w = document.createElement('div'); w.className = 'dzWep' + (i === weapon ? ' on' : '');
+    w.innerHTML = '<b>' + n + '</b>' + (i ? '副武器 · 点击切换' : '主武器 · 点击切换');
+    w.onclick = function () { switchTo(i); }; root.appendChild(w); wepEls.push(w);
+  });
+  hpFill = $('dzHpFill'); hpTxt = $('dzHpTxt'); ammoEl = am;
+  /* 事件 */
+  bind(btn.bFire, 'fire', function (d) { holdFire = d; });
+  bind(btn.bAim, 'aim', function (d) { ads = d; btn.bAim.style.background = d ? 'rgba(120,200,180,.55)' : ''; });
+  btn.bReload.onclick = doReload; bind(btn.bReload, 'r', function () { });
+  bind(btn.bMed, 'med', function (d) { if (d) useMed(); });
+  bind(btn.bThrow, 'th', function (d) { if (d) useThrow(); });
+  bind(btn.bC, 'c', function (d) { if (d) toggleStance('c'); });
+  bind(btn.bP, 'p', function (d) { if (d) toggleStance('p'); });
+  bind(btn.bJ, 'j', function (d) { P.jump = d; });
+  bind(btn.bQL, 'ql', function (d) { peeking = d ? -1 : 0; });
+  bind(btn.bQR, 'qr', function (d) { peeking = d ? 1 : 0; });
+  btn.bBag.onclick = openBag; btn.bSet.onclick = openMenu;
+  /* 菜单与背包 */
+  menuEl = document.createElement('div'); menuEl.id = 'dzMenu'; menuEl.className = 'dzHide'; root.appendChild(menuEl);
+  bagEl = document.createElement('div'); bagEl.id = 'dzBag'; bagEl.className = 'dzHide'; root.appendChild(bagEl);
+}
+
+var P = {蹲: 0};
+var stance = 0; // 0站 1蹲 2趴
+function toggleStance(s) {
+  stance = (s === 'c') ? (stance === 1 ? 0 : 1) : (stance === 2 ? 0 : 2);
+  btn.bC.style.background = stance === 1 ? 'rgba(120,200,180,.55)' : '';
+  btn.bP.style.background = stance === 2 ? 'rgba(120,200,180,.55)' : '';
+  G.p.crouch = stance === 1; G.p.prone = stance === 2;
+}
+
+/* ---------------- 对局流程 ---------------- */
+function toast(t, c) { toastEl.textContent = t; toastEl.style.color = c || '#ffd777'; toastEl.dataset.t = String(performance.now()); }
+function switchTo(i) {
+  if (reloading > 0 || i === weapon) return;
+  weapon = i; reloading = 0.55;
+  wepEls.forEach(function (w, k) { w.className = 'dzWep' + (k === i ? ' on' : ''); });
+  refreshAmmo();
+}
+function doReload() {
+  if (reloading > 0 || ammo[weapon] >= ammoMax[weapon]) return;
+  reloading = weapon ? 1.6 : 2.3; toast('换弹中…', '#cfe2dd');
+}
+function refreshAmmo() {
+  ammoEl.innerHTML = '<b>' + ammo[weapon] + '</b><span>/ ' + ammoMax[weapon] + '</span><br>' +
+    '<small>' + (weapon ? '手枪 · 半自动' : '突击步枪 · 全自动') + (reloading > 0 ? ' · 换弹' : '') + '</small>';
+}
+function useMed() {
+  if (healT > 0) return;
+  if (meds <= 0) { toast('没有急救包了', '#ff8a6a'); return; }
+  meds--; healT = 4; toast('使用急救包 … 4 秒', '#8ff0c8'); btn.bMed.querySelector('.sub') ? null : null;
+  btn.bMed.childNodes[0].nodeValue = '治疗'; var s = document.createElement('span'); s.className = 'sub'; s.textContent = String(meds); btn.bMed.appendChild(s);
+}
+function useThrow() {
+  if (throwN <= 0) { toast('没有烟雾弹了', '#ff8a6a'); return; }
+  throwN--; G.smokeAt = { x: G.p.x + Math.cos(G.p.face) * 90, y: G.p.y + Math.sin(G.p.face) * 90, t: 12 };
+  toast('烟雾弹已投出', '#cfe2dd');
+  btn.bThrow.childNodes[0].nodeValue = '投掷'; var s = document.createElement('span'); s.className = 'sub'; s.textContent = String(throwN); btn.bThrow.appendChild(s);
+}
+function openBag() {
+  var items = [
+    { n: '突击步枪', d: '主武器 / 已带出可入库', v: 1.2 },
+    { n: '急救包 ×' + meds, d: '4 秒回复 50 生命', v: 0.3 },
+    { n: '烟雾弹 ×' + throwN, d: '遮挡敌人视线', v: 0.2 },
+    { n: '本局战利品', d: '撤离后折算现金', v: CARRY }
+  ];
+  bagEl.innerHTML = '<h2>战术背包</h2><div class="dzGrid">' + items.map(function (i) {
+    return '<div class="dzItem"><b>' + i.n + '</b><em>' + i.d + '</em><br>≈' + i.v.toFixed(1) + ' 万</div>';
+  }).join('') + '</div><p style="margin-top:12px;color:#9fb6b0">现金 ' + store.cash.toFixed(1) +
+    ' 万　仓库 ' + store.stash + ' 件　出击 ' + store.raids + '　撤离 ' + store.exf + '</p>' +
+    '<button class="dzAct" id="dzBagC">关闭</button>';
+  bagEl.className = ''; $('dzBagC').onclick = function () { bagEl.className = 'dzHide'; };
+  G.pauseHUD = true;
+}
+function openMenu() {
+  menuEl.innerHTML = '<h1>危行合约</h1><p>参照《三角洲行动》手游布局：左下摇杆移动（推到底冲刺），右下开火，开镜长按。<br>' +
+    '当前：现金 ' + store.cash.toFixed(1) + ' 万　仓库 ' + store.stash + ' 件</p>' +
+    '<div class="dzRow"><button class="dzAct" id="dzQuit">放弃撤离</button><button class="dzAct ghost" id="dzMenuC">返回战斗</button></div>';
+  menuEl.className = ''; G.pauseHUD = true;
+  $('dzMenuC').onclick = function () { menuEl.className = 'dzHide'; G.pauseHUD = false; };
+  $('dzQuit').onclick = function () { menuEl.className = 'dzHide'; G.pauseHUD = false; end(false, '主动放弃，物资全部丢失'); };
+}
+function end(ok, reason) {
+  if (DEAD) return; DEAD = true;
+  store.raids++;
+  if (ok) { store.exf++; store.cash += CARRY; store.stash += 1; }
+  try { localStorage.setItem(SAVE, JSON.stringify(store)); } catch (e) {}
+  var box = document.createElement('div'); box.id = 'dzMenu'; box.className = '';
+  box.innerHTML = '<h1 style="color:' + (ok ? '#8ff0c8' : '#ff7a5a') + '">' + (ok ? '撤离成功' : '任务失败') + '</h1>' +
+    '<p>' + reason + '<br>击杀 ' + KILLS + '　带出战利品 ' + CARRY.toFixed(1) + ' 万<br>' +
+    '累计现金 ' + store.cash.toFixed(1) + ' 万　仓库 ' + store.stash + ' 件</p>' +
+    '<button class="dzAct" id="dzAgain">再次出击</button>';
+  root.appendChild(box);
+  $('dzAgain').onclick = function () { box.remove(); DZ.restart(); };
+  if (global.WXHUD && global.WXHUD.onEnd) global.WXHUD.onEnd(ok);
+}
+
+/* ---------------- 每帧 ---------------- */
+function nearestExtract() {
+  var best = null, bd = 1e9;
+  (G.extracts || []).forEach(function (e) { var d = Math.hypot(e.x - G.p.x, e.y - G.p.y); if (d < bd) { bd = d; best = e; } });
+  return { e: best, d: bd };
+}
+DZ.tick = function (game, dt) {
+  if (!root) build();
+  G = game;
+  if (DEAD || G.pauseHUD) return;
+  var p = G.p, inp = G.input;
+  T += dt;
+  /* 摇杆 → 输入 */
+  var mx = M.x, my = M.y, mag = Math.hypot(mx, my);
+  inp.padX = mx; inp.padY = my;
+  inp.sprint = mag > 0.92;
+  p.sprint = inp.sprint && stance === 0 && !ads;
+  /* 开火 */
+  if (reloading > 0) { reloading -= dt; if (reloading <= 0) { ammo[weapon] = ammoMax[weapon]; toast('换弹完成', '#8ff0c8'); } }
+  if (healT > 0) { healT -= dt; p.healing = true; if (healT <= 0) { HP = Math.min(HPMAX, HP + 50); p.healing = false; toast('治疗完成', '#8ff0c8'); } }
+  if (ads) p.spdMul = 0.55; else if (stance === 1) p.spdMul = 0.6; else if (stance === 2) p.spdMul = 0.3; else p.spdMul = 1;
+  p.peek = peeking;
+  if (holdFire) {
+    if (weapon === 0) {
+      if (ammo[0] > 0 && fireT <= 0) { ammo[0]--; fireT = 0.09; burst++; p.muzzle = 0.05; if (global.WXSFX) global.WXSFX.shoot(); }
+      else if (ammo[0] <= 0) doReload();
+    } else {
+      if (!p._lp && ammo[1] > 0) { ammo[1]--; fireT = 0.28; p.muzzle = 0.06; burst++; if (global.WXSFX) global.WXSFX.shoot(); }
+      else if (ammo[1] <= 0) doReload();
+    }
+  }
+  p._lp = holdFire;
+  if (fireT > 0) fireT -= dt;
+  refreshAmmo();
+  /* 受击反馈 */
+  if (p.hp < HP) { var d = HP - p.hp; HP = Math.max(0, p.hp); lastHitAt = T; dmgEl.style.boxShadow = 'inset 0 0 70px 24px rgba(220,30,20,.45)'; hitEl.style.opacity = '1'; }
+  else dmgEl.style.boxShadow = 'inset 0 0 60px 20px rgba(220,30,20,0)';
+  if (hitEl.style.opacity === '1') hitEl.style.opacity = '0';
+  hpFill.style.width = (HP / HPMAX * 100) + '%';
+  hpFill.style.background = HP > 60 ? 'linear-gradient(90deg,#33d6a0,#8ff0c8)' : HP > 30 ? 'linear-gradient(90deg,#e0c060,#ffe6a8)' : 'linear-gradient(90deg,#d63a2a,#ff7a5a)';
+  hpTxt.textContent = Math.ceil(HP) + ' / ' + HPMAX + '　护甲 ' + ARMOR + (healT > 0 ? '　治疗中 ' + Math.ceil(healT) + 's' : '');
+  /* 顶部与提示 */
+  var left = Math.max(0, OVER - T);
+  $('dzTime').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+  $('dzTime').style.color = left < 120 ? '#ff6a4a' : '#ffd777';
+  var ne = nearestExtract();
+  $('dzEx').textContent = ne.e ? Math.round(ne.d) + 'm' : '—';
+  $('dzCarry').textContent = CARRY.toFixed(1); $('dzKill').textContent = KILLS;
+  var act = '';
+  if (G.msg && G.msgT > 0) act = G.msg;
+  else if (ne.e && ne.d < (ne.e.r || 12) + 12) act = '按住 F 或停留 8 秒 撤离　需战利品 ≥ 6';
+  else if (G.nearestLootTip) act = G.nearestLootTip;
+  if (act) { tipEl.textContent = act; tipEl.className = ''; } else tipEl.className = 'dzHide';
+  if (toastEl.dataset.t && performance.now() - Number(toastEl.dataset.t) > 2200) { toastEl.textContent = ''; toastEl.dataset.t = ''; }
+  if (left <= 0 && !DEAD) end(false, '时限已到，未能撤离');
+  if (HP <= 0 && !DEAD) end(false, '你被击倒了，本局物资全部丢失');
+};
+DZ.onKill = function () { KILLS++; };
+DZ.onLoot = function (v) { CARRY += v; };
+DZ.reset = function () {
+  T = 0; HP = HPMAX = 100; ARMOR = 0; KILLS = 0; CARRY = 0; meds = 2; throwN = 1; healT = 0;
+  weapon = 0; ammo = [30, 15]; ammoMax = [30, 15]; reloading = 0; ads = false; peeking = 0; stance = 0; DEAD = false;
+  M.x = M.y = 0; if (knob) knob.style.transform = '';
+  if (root) { root.querySelectorAll('#dzMenu').forEach(function (n) { if (n.id === 'dzMenu') n.remove(); }); }
+  setTimeout(function () { if (DZ.relStick) DZ.relStick(); }, 30);
+};
+DZ.getInput = function () { return M; };
+global.DZUI = DZ;
+})(window);
+
+;
+/* 安卓端入口：WebView 内启动 + 全屏/返回键处理 */
+(function (global) {
+'use strict';
+function boot(){ global.WXUI.initLoading(); }
+if (document.readyState === 'loading') global.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+// 返回键：优先关闭浮层，再退出确认
+global.addEventListener('backbutton', function (e) {
+  var layer = document.getElementById('layer');
+  if (layer && layer.childElementCount) {
+    e.preventDefault();
+    if (global.confirm && global.confirm('返回将结束本局合约，确定？')) {
+      layer.innerHTML = ''; global.WXUI && global.WXUI.briefing();
+    }
+  }
+}, false);
+})(window);
+
+;(function(){
+var W=window;
+function hookUI(){var UI=W.WXUI;if(!UI||UI.__dzHooked)return;UI.__dzHooked=1;
+  var _start=UI.startRun;
+  UI.startRun=function(id){ _start&&_start.apply(this,arguments); var d=W.DZUI; if(!d)return; d.reset&&d.reset(); d.built=true;
+    var g=document.getElementById('dz'); if(g)g.classList.add('dzHide');
+    var t=setInterval(function(){ if(g&&g.parentNode){g.classList.remove('dzHide');clearInterval(t);} },150); };
+}
+function hookFrame(){var d=W.DZUI,G=W.WXGame;if(!d||!G||!G.frame||G.__dzHooked)return;G.__dzHooked=1;
+  var _frame=G.frame;
+  G.frame=function(ts){var r=_frame.apply(this,arguments);
+    if(G.state==='play'){try{d.tick(G,1/60);}catch(e){if(!W.__dzErr){W.__dzErr=e;console.error(e);}}}
+    else if(d.built){var g=document.getElementById('dz'); if(g)g.style.display='none';}
+    return r;};}
+setInterval(function(){hookUI();hookFrame();},150);
+hookUI();hookFrame();
+})();
+</script></body></html>

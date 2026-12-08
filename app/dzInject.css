@@ -1,0 +1,12 @@
+#hud,#padHost,#touchLayer,.pad,.touchPad{display:none!important}
+#dz{position:absolute;inset:0;pointer-events:none;z-index:30;font-family:system-ui,"WenQuanYi Micro Hei",sans-serif;user-select:none}
+#dz button,#dz .dzWep{pointer-events:auto}
+#dz.dzBlur>#dzStick,#dz.dzBlur>.dzSide,#dz.dzBlur>.dzTop,#dz.dzBlur>#dzWeps,#dz.dzBlur>#dzAmmo,#dz.dzBlur>#dzCenter{filter:blur(2px)}
+#dz>.dzTop{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#dzMenu,#dzBag{position:absolute;inset:8% 10%;background:rgba(8,14,13,.93);border:1px solid #2c4a44;border-radius:14px;color:#e8f2ee;padding:18px 22px;pointer-events:auto;text-align:center}
+#dzMenu h1,#dzEnd h1{margin:.2em 0;letter-spacing:.3em;font-size:26px}#dzMenu p,#dzEnd p{color:#9fb6b0;font-size:13px;line-height:1.7}
+.dzRow{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.dzGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dzItem{background:rgba(255,255,255,.06);border-radius:10px;padding:8px;text-align:left;font-size:13px;color:#e8f2ee}.dzItem em{display:block;color:#8fa8a2;font-size:11px;font-style:normal}
+#dzEnd{position:absolute;inset:22% 18%;background:rgba(8,14,13,.95);border:1px solid #2c4a44;border-radius:16px;color:#e8f2ee;padding:24px;pointer-events:auto;text-align:center;z-index:5}
+#dzEnd button,#dzMenu button,#dzBag button{margin-top:10px}
